@@ -52,7 +52,12 @@ id('main').addEventListener('touchend', function(event) {
     // console.log('drag '+drag.x+','+drag.y+' view is '+view);
     if(view=='listView') {
     	if(Math.abs(drag.y)>50) return; // ignore vertical drag
-    	if(drag.x<-50) { // drag right to show graph
+    	if(drag.x<-50) { // drag right to exit
+    		console.log('exit');
+    		window.location.href='index.html';
+    		return;
+    	}
+    	if(drag.x>50) { // drag left to show graph
     		console.log('drag.x is '+drag.x);
     		view='graph';
     		id('listPanel').style.display='none';
@@ -404,7 +409,6 @@ auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
 });
 async function sync() {
 	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-	latest=window.localStorage.getItem('latest');
 	console.log('latest is '+latest);
 	message('SYNC - DOWNLOAD?',true);
 	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/HealthData.json',

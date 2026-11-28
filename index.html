@@ -10,17 +10,6 @@
     <!--style>img{width:100px;height:100px;}</style-->
     <script src='https://cdn.jsdelivr.net/npm/@inrupt/solid-client-authn-browser/dist/solid-client-authn.bundle.js'></script>
     <meta name="application-name" content="Multiple">
-    <!--style>
-    	body {background-color: #444;}
-		#buttonGroup {
-			display: grid;
-			place-content: center;
-			grid-template-columns: repeat(3, auto);
-			grid-template-rows:  repeat(3, auto);
-			gap: 10px;
-		}
-    	.moduleButton {width: 100px; height: 100px; border-radius: 20px;}
-    </style-->
 </head>
 <body>
 	<div id='buttonGroup'>
@@ -29,36 +18,30 @@
 		<img class='moduleButton' src='Money.png' onclick='launch("Money")'/>
 		<img class='moduleButton' src='Charge.png' onclick='launch("Charge")'/>
 		<img class='moduleButton' src='Energy.png' onclick='launch("Energy")'/>
-		<img class='moduleButton' src='Locker.png' onclick='launch("Locker")'/>
 		<img class='moduleButton' src='Health.png' onclick='launch("Health")'/>
-<script>
-	/* SIZE MODULE IMAGES
-	var ms=Math.round(window.screen.width*0.4);
-	console.log('module size: '+ms+'px');
-	modules=document.getElementsByClassName('moduleButton');
-	for(var i in modules) {
-		modules[i].width=ms;
-		modules[i].height=ms;
-	}
-	*/
-	document.getElementById('buttonGroup').style.width=window.screen.width+'px';
-	document.getElementById('buttonGroup').style.height=window.screen.width+'px';
-	// LAUNCH APP MODULE
-	function launch(module) {
-		window.location.href=module+'.html';
-	}
-	// SERVICE WORKER
-	if (navigator.serviceWorker.controller) {
-		console.log('Active service worker found, no need to register')
-	}
-	else
-	{ // Register the ServiceWorker
-		navigator.serviceWorker.register('sw.js', {
-			scope: '/Multiple/'
-		}).then(function(reg) {
-			console.log('Service worker has been registered for scope:'+ reg.scope);
-		});
-	}
-</script>
+		<img class='moduleButton' src='Latest.png' onclick='launch("Latest")'/>
+		<img class='moduleButton' src='Go.png' onclick='launch("Go")'/>
+		<img class='moduleButton' src='Map.png' onclick='launch("Map")'/>
+	</div>
+	<script>
+		document.getElementById('buttonGroup').style.width=window.screen.width+'px';
+		document.getElementById('buttonGroup').style.height=window.screen.width+'px';
+		// LAUNCH APP MODULE
+		function launch(module) {
+			window.location.href=module+'.html';
+		}
+		// SERVICE WORKER
+		if (navigator.serviceWorker.controller) {
+			console.log('Active service worker found, no need to register')
+		}
+		else
+		{ // Register the ServiceWorker
+			navigator.serviceWorker.register('sw.js', {
+				scope: '/Multiple/'
+			}).then(function(reg) {
+				console.log('Service worker has been registered for scope:'+ reg.scope);
+			});
+		}
+	</script>
 </body>
 </html>

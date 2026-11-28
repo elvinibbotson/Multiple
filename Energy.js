@@ -239,7 +239,7 @@ function drawGraph() {
 	canvas.clearRect(0,0,id('canvas').width+10,scr.h);
 	background.fillStyle='black';
 	background.fillRect(0,0,scr.w,24); // header - black background
-	background.font='20px Monospace';
+	background.font='16px Monospace';
 	background.fillStyle='hotpink';
 	background.fillText('grid',25,20);
 	background.fillStyle='lightgreen';

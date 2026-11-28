@@ -1,3 +1,4 @@
+/*
 html, body {
   display: -webkit-box;
   display: -webkit-flex;
@@ -63,6 +64,7 @@ input {
     transition: opacity 0.2s ease-in-out;
     padding: 0 0.5em;
 }
+*/
 .log-item {
 	height:24px;
 	display: block;
@@ -70,6 +72,7 @@ input {
 	font-weight: bold;
 	font-size: 1em;
 }
+/*
 .dialog {
 	position: fixed;
 	left: 0;
@@ -162,12 +165,6 @@ input {
 	background: none;
 	background: url(delete24px.svg) center center no-repeat;
 }
-#fileChooser {
-	width: 100%;
-	margin: 10px;
-	font-size: 1.5em;
-	background-color: #000;
-}
 #logDate {
 	width: 150px;
 	height: 34px;
@@ -227,6 +224,7 @@ input {
 	opacity: 0.6;
 	z-index: 10;
 }
+*/
 #graphPanel {
 	position: relative;
 	left: 0;
@@ -244,9 +242,10 @@ input {
 	display: none;
 	z-index: 5;
 }
+/*
 #buttonNew {
 	right: 20px;
 	bottom: 20px;
 	background: url(add.svg) center center no-repeat;
 }
-
+*/
