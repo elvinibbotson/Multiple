@@ -18,68 +18,65 @@
 <body>
 <main class="main">
 	<div id="map"></div>
-
-<div id='controls'>
-	<button id='plusButton' class='round-button'></button>
-	<button id='minusButton' class='round-button'></button>
-	<button id='actionButton' class='round-button'></button>
-	<button id="moreButton" class="round-button"></button>
-	<button id="exitButton" class="round-button"></button>
-</div>
-<div id='goMode'>
-	<button id='followButton' class='textButton'>follow</button>
-	<button id='trackButton' class='textButton'>track&nbsp;</button>
-</div>
-<div id='moreControls' class='dialog'>
-	<div id='findGroup'>
-		find: <input type="text" id="findText"/>
+	<div id='controls'>
+		<button id='plusButton' class='round-button'></button>
+		<button id='minusButton' class='round-button'></button>
+		<button id='actionButton' class='round-button'></button>
+		<button id="moreButton" class="round-button"></button>
+		<button id="exitButton" class="round-button"></button>
 	</div>
-	<div id='buttonsGroup'>
-		<button id='routeButton' class='clear-button'><img src='route24px.svg'/></button>
-		<button id='routesButton' class='clear-button'><img src='routes24px.svg'/></button>
-		<button id='unitButton' class='textButton'></button>
-		<button id='modeButton' class='textButton'>mode</button>
+	<div id='goMode'>
+		<button id='followButton' class='textButton'>follow</button>
+		<button id='trackButton' class='textButton'>track&nbsp;</button>
 	</div>
-</div>
-<div id='routing' class='dialog'>
-	route: <span id='routeDistance'></span><br>
-	<button id='finishButton' class='textButton'>finish</button>
-	<button id='cancelRouting' class='textButton'>cancel</button>
-</div>
-<div id='dash' class='dialog'>
-	<div id='duration' class='gauge'></div>
-	<div id='distance' class='gauge'></div>
-	<div id='speed' class='gauge'></div>
-</div>
-<div id='locus'><img src='locus24px.svg'/></div>
-<div id="listScreen" class='dialog'>
-    <ul id='list'></ul>
-</div>
-<div id='routeDetail' class='dialog'>
-	<input type='text' id='routeName' class='nameBox'><br>
-   	<span id='routeLength'></span>&nbsp;&nbsp;ascent: <span id='routeAscent'></span>
-   	<div id='routeProfile'>
-   		
-   	</div>
-    <div id='routeButtons'>
-    	<button id='deleteButton' class='textButton'>delete</button>
-    	<button id='exportButton' class='textButton'>export</button>
-    	<button id='loadButton' class='textButton'>&nbsp;load&nbsp;</button>
-    </div>
-</div>
-<div id='saveDialog' class='dialog'>
-	<div>save: <input type="text" id="saveName" class='nameBox'/><br>
-	<span id='saveDistance'></span> ascent: <span id='saveAscent'></span>
+	<div id='moreControls' class='dialog'>
+		<div id='findGroup'>
+			find: <input type="text" id="findText"/>
+		</div>
+		<div id='moreControlsButtons'>
+			<button id='routeButton' class='clear-button'><img src='route24px.svg'/></button>
+			<button id='routesButton' class='clear-button'><img src='routes24px.svg'/></button>
+			<button id='unitButton' class='textButton'></button>
+			<button id='modeButton' class='textButton'>mode</button>
+		</div>
 	</div>
-	<div id='saveButtons'>
-		<button id="saveButton" class='textButton'>&nbsp;save&nbsp;</button>
-		<button id="cancelSave" class='textButton'>cancel</button>
+	<div id='routing' class='dialog'>
+		route: <span id='routeDistance'></span><br>
+		<button id='finishButton' class='textButton'>finish</button>
+		<button id='cancelRouting' class='textButton'>cancel</button>
 	</div>
-</div>
-<div id='findDialog' class='dialog'>
-	<div> Find: <input type="text" id="findText" class="nameBox"/></div>
-	<div id="foundList"></div>
-</div>
+	<div id='dash' class='dialog'>
+		<div id='duration' class='gauge'></div>
+		<div id='distance' class='gauge'></div>
+		<div id='speed' class='gauge'></div>
+	</div>
+	<div id='locus'><img src='locus24px.svg'/></div>
+	<div id="listScreen" class='dialog'>
+    	<ul id='list'></ul>
+	</div>
+	<div id='routeDetail' class='dialog'>
+		<input type='text' id='routeName' class='nameBox'><br>
+   		<span id='routeLength'></span>&nbsp;&nbsp;ascent: <span id='routeAscent'></span>
+   		<div id='routeProfile'></div>
+    	<div id='routeButtons'>
+    		<button id='deleteButton' class='textButton'>delete</button>
+    		<button id='exportButton' class='textButton'>export</button>
+    		<button id='loadButton' class='textButton'>&nbsp;load&nbsp;</button>
+    	</div>
+	</div>
+	<div id='saveDialog' class='dialog'>
+		<div>save: <input type="text" id="saveName" class='nameBox'/><br>
+			<span id='saveDistance'></span> ascent: <span id='saveAscent'></span>
+		</div>
+		<div id='saveButtons'>
+			<button id="saveButton" class='textButton'>&nbsp;save&nbsp;</button>
+			<button id="cancelSave" class='textButton'>cancel</button>
+		</div>
+	</div>
+	<div id='findDialog' class='dialog'>
+		<div> Find: <input type="text" id="findText" class="nameBox"/></div>
+		<div id="foundList"></div>
+	</div>
 </main>
 <script src="Map.js" async></script>
 </body>

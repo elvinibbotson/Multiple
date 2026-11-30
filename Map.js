@@ -59,7 +59,8 @@
 	id('moreButton').addEventListener('click',function(){
 		show('moreButton',false);
 		show('exitButton',false);
-		id('moreControls').style.display='block';
+		show('moreControls',true);
+		console.log('moreControls visible? '+id('moreControls').style.display);
 	});
 	id('routeButton').addEventListener('click',function(){
 		routing=true;
