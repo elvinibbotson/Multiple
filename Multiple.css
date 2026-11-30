@@ -63,6 +63,9 @@ label {
     font-size: 1.2em;
     vertical-align: top;
 }
+li {
+	margin-bottom: 5px;
+}
 .moduleButton {width: 100px; height: 100px; border-radius: 20px;}
 .text-button {
 	border: none;
@@ -122,7 +125,7 @@ label {
     margin-right: 48px;
 	background: url(delete24px.svg) center center no-repeat;
 }
-.log-item, .list-item {
+.log-item {
 	margin-bottom: 5px;
 	display: block;
 	font-size: 1em;
@@ -177,7 +180,6 @@ label {
 	float: left;
 	margin-left:68%;
 }
-
 .orange {
 	color: orange;
 	display: block;
@@ -238,6 +240,7 @@ label {
 	font-weight: bold;
 	background-color: #000;
 }
+/*
 #buttonSync {
 	float: right;
 	width: 24px;
@@ -246,6 +249,7 @@ label {
 	margin-right: 20px;
 	background: url(sync24px.svg) center center no-repeat;
 }
+*/
 #main {
 	position: relative;
 	left: 0;

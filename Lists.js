@@ -20,6 +20,15 @@ var latest;
 // solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
+// TAP HEADER
+id('heading').addEventListener('click',function() {
+	if(depth<1) showDialog('syncDialog',true);
+})
+// TAP SYNC
+id('buttonSync').addEventListener('click',function() {
+	showDialog('syncDialog',false);
+	connect();
+});
 // DRAG TO CHANGE DEPTH
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -90,8 +99,9 @@ function showDialog(dialog,show) {
 id('heading').addEventListener('click',function() {
 	window.location.href='index.html';
 })
-*/
+
 id('buttonSync').addEventListener('click',connect);
+*/
 // ADD NEW ITEM
 id('buttonNew').addEventListener('click', function(){
 	item={};

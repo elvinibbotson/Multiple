@@ -25,6 +25,15 @@ id('headerTitle').addEventListener('click',function() {
 	window.location.href='index.html';
 })
 */
+// TAP HEADER
+id('heading').addEventListener('click',function() {
+	toggleDialog('syncDialog',true);
+})
+// TAP SYNC
+id('buttonSync').addEventListener('click',function() {
+	toggleDialog('syncDialog',false);
+	connect();
+});
 // DRAG TO EXIT
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");

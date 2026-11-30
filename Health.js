@@ -31,6 +31,15 @@ var height=1.725; // 1725mm (5'8")
 // solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
+// TAP HEADER
+id('heading').addEventListener('click',function() {
+	toggleDialog('syncDialog',true);
+})
+// TAP SYNC
+id('buttonSync').addEventListener('click',function() {
+	toggleDialog('syncDialog',false);
+	connect();
+});
 // DRAG TO GO BACK
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -81,8 +90,6 @@ id('main').addEventListener('touchend', function(event) {
     	}
     }
 })
-// TAP ON HEADER
-id('buttonSync').addEventListener('click',connect);
 // NEW BUTTON
 id('buttonNew').addEventListener('click', function() { // show the log dialog
 	console.log("show add log dialog with today's date and delete button disabled");

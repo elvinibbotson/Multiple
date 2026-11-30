@@ -22,11 +22,15 @@ var capacity=48; // usable battery capacity (kWh) for Peugeot e-208
 // solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
-/* TAP HEADER
+// TAP HEADER
 id('headerTitle').addEventListener('click',function() {
-	window.location.href='index.html';
+	toggleDialog('syncDialog',true);
 })
-*/
+// TAP SYNC
+id('buttonSync').addEventListener('click',function() {
+	toggleDialog('syncDialog',false);
+	connect();
+});
 // SWIPE RIGHT TO EXIT
 id('main').addEventListener('touchstart', function(event) {
     dragStart.x=event.changedTouches[0].clientX;
@@ -39,8 +43,6 @@ id('main').addEventListener('touchend', function(event) {
     	window.location.href='index.html';
     }
 })
-// TAP SYNC ICON
-id('buttonSync').addEventListener('click',connect);
 // NEW BUTTON
 id('buttonNew').addEventListener('click', function() { // show the log dialog
 	console.log("show add jotting dialog with today's date, 1 day duration, blank text field and delete button disabled");
@@ -341,7 +343,7 @@ async function upload() {
     		throw new Error(`Response status: ${response.status}`);
     	}
     	console.log('data saved, status: '+response.status);
-    	message(logs.length+' logs uploaded');
+    	message(logs.length+' logs uploaded',false);
     	syncDay=new Date()/86400000;
 		window.localStorage.setItem('syncDay',syncDay);
 		disconnect();

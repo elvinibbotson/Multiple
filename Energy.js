@@ -79,13 +79,15 @@ id('main').addEventListener('touchend', function(event) {
     	}
     }
 })
-/* TAP HEADER
+// TAP HEADER
 id('heading').addEventListener('click',function() {
-	window.location.href='index.html';
+	toggleDialog('syncDialog',true);
 })
-*/
-// TAP SYNC ICON
-id('buttonSync').addEventListener('click',sync)
+// TAP SYNC
+id('buttonSync').addEventListener('click',function() {
+	toggleDialog('syncDialog',false);
+	connect();
+});
 // NEW BUTTON
 id('buttonNew').addEventListener('click', function() { // show the log dialog
 	console.log("show add log dialog with today's date and delete button disabled");

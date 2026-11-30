@@ -7,11 +7,12 @@
   	<link rel="manifest" href="manifest.json">
   	<link rel="stylesheet" type="text/css" href="Multiple.css">
   	<link rel="stylesheet" type="text/css" href="Go.css">
+  	  <script src='https://cdn.jsdelivr.net/npm/@inrupt/solid-client-authn-browser/dist/solid-client-authn.bundle.js'></script>
   	<meta name="application-name" content="Go">
 </head>
 <body>
 <header id="header">
-	<span id="headerTitle">Go 語 </span>
+	<span id="heading">Go 語 </span>
 	<span id='wordCount'><span id='count'></span> words</span>
 </header>
 <main id="main">
@@ -31,6 +32,7 @@
 			<p>Test yourself using Japanese<br>or English <b>flashcards</b></p>
 		</div>
     </div>
+    <div id='curtain'></div>
 	<div id='buttonFind' class='round-button'><img src='find.svg'/></div>
 	<!--div id='wordcount'><span id='count'></span> words</div-->
 	<div id='buttonAdd' class='round-button'><img src='add.svg'/></div>
@@ -56,13 +58,11 @@
       	<button id="buttonNextSave"><img id='nextSave' src='next.svg'></button>  
 	</div>
 </div>
-<div id='dataDialog' class='dialog'>
-	<div id='dataMessage'></div>
-	<button id='buttonBackup' class='text-button'>BACKUP</button>
-	<button id='buttonRestore' class='text-button'>RESTORE</button>
-</div>
-<div id="restoreDialog" class="dialog">
-	<input type="file" id="fileChooser" accept=".json" style="display: none">
+<div id='messageDialog' class='dialog'>
+		<div id='message'></div>
+	</div>
+<div id='syncDialog' class='dialog'>
+	<button id='buttonSync'>Tap to sync</button>
 </div>
 <script src="Go.js" async></script>
 </body>

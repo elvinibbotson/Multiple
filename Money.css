@@ -155,10 +155,12 @@ input[type=number] {
 }
 .amount {
 	float: right;
+	margin-right: 15px;
 	color: white;
 }
 .amount-debit {
 	float: right;
+	margin-right: 15px;
 	color: yellow;
 }
 /*

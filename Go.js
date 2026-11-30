@@ -14,9 +14,22 @@ var cardIndex=0;
 var cardStep=0;
 var mode='none';
 var lang='English';
+var currentDialog;
 var finds=[]; // NEW: list of words matching find term
 var findIndex=null;
-var backupDay=null;
+var syncDay=null;
+// solid session & authentication...
+const auth=solidClientAuthentication;
+const session=auth.getDefaultSession();
+// TAP HEADER
+id('header').addEventListener('click',function() {
+	showDialog('syncDialog',true);
+})
+// TAP SYNC
+id('buttonSync').addEventListener('click',function() {
+	hide('syncDialog');
+	connect();
+});
 // EVENT LISTENERS
 id('main').addEventListener('touchstart', function(event) {
     dragStart.x=event.changedTouches[0].clientX;
@@ -31,11 +44,6 @@ id('main').addEventListener('touchend', function(event) {
     	window.location.href='index.html';
     }
 })
-/*
-id('header').addEventListener('click',function() {
-	show('dataDialog');
-})
-*/
 id('background').addEventListener('click',function() {
 	console.log('close dialogs');
 	hide('dataDialog');
@@ -54,13 +62,17 @@ id('background').addEventListener('click',function() {
 	id('buttonFind').style.display='block';
 	*/
 })
+// CLOSE DIALOG
+id('curtain').addEventListener('click',function() {
+	showDialog(currentDialog,false);
+})
 // JAPANESE flashcards
 id('nihongoButton').addEventListener('click', function(e) {
 	e.stopPropagation();
     lang = 'Japanese';
     mode='flashcards';
     id('flashcardDialog').innerHTML='日本語 flashcards';
-    show('flashcardDialog');
+    showDialog('flashcardDialog',true);
     hide('help');
     hide('buttonBack');
     show('buttonNext');
@@ -76,18 +88,16 @@ id('angloButton').addEventListener('click', function(e) {
     // id('display').style.display = 'block';
     
     id('flashcardDialog').innerHTML='English flashcards';
-    show('flashcardDialog');
-    
+    showDialog('flashcardDialog',true);
     hide('help'); // id('help').innerHTML = '';
     show('wordPanel');
-    // cardIndex=Math.floor(Math.random()*records.length);
     flashcard(true);
 })
 id('buttonFind').addEventListener('click',function() {
 	console.log('FIND');
 	mode='find';
 	hide('wordPanel');
-	show('findDialog');
+	showDialog('findDialog',true);
 	hide('buttonFind');
 	hide('help');
 	findIndex=null;
@@ -183,7 +193,7 @@ id('wordPanel').addEventListener('click',function() {
     step=1;
     id('nextSave').src='next.svg';
     show('buttonDelete');
-    show('wordDialog');
+    showDialog('wordDialog',true);
 })
 id('buttonAdd').addEventListener('click',function() {
     hide('wordPanel');
@@ -195,7 +205,7 @@ id('buttonAdd').addEventListener('click',function() {
     wordIndex=-1;
     id('label').innerHTML="kanji";
     hide('buttonDelete');
-    show('wordDialog');
+    showDialog('wordDialog',true);
     hide('help');
     hide('buttonAdd');
 });
@@ -209,34 +219,171 @@ id('buttonDelete').addEventListener('click',function() {
     mode='none';
 })
 id('buttonNextSave').addEventListener('click',nextStep);
-id('buttonRestore').addEventListener('click',function() {
-	var event = new MouseEvent('click',{
-		bubbles: true,
-		cancelable: true,
-		view: window
-	});
-	fileChooser.dispatchEvent(event);
-	fileChooser.onchange=(event)=>{
-		var file=id('fileChooser').files[0];
-    	console.log("file name: "+file.name);
-    	var fileReader=new FileReader();
-    	fileReader.addEventListener('load', function(evt) {
-			console.log("file read: "+evt.target.result);
-    		var data=evt.target.result;
-    		var json=JSON.parse(data);
-    		words=json.words;
-    		console.log(words.length+" words loaded");
-    		save();
-    		console.log('data imported and saved');
-    		load();
-    	});
-    	fileReader.readAsText(file);
+// RANDOM FLASHCARD
+function flashcard(first) {
+	console.log('FLASHCARD - first? '+first);
+    if(first) {
+        cardIndex=Math.floor(Math.random()*words.length);
+        cardStep=1+Math.floor(Math.random()*5); // flashcards step by 1-5 words
+        console.log("flashcard "+cardIndex +" step by "+cardStep);
+    }
+    console.log("flashcard "+cardIndex);
+    wordIndex=cardIndex;
+    word=words[wordIndex];
+    console.log(word.kanji+','+word.kana+','+word.anglo);
+    if(lang=='Japanese') {
+        id('kanji').innerHTML=word.kanji;
+        if(word.kanji) {
+            id('kana').innerHTML='-';
+            step=1;
+        } else { // no kanji
+            id('kana').innerHTML=word.kana;
+            step=2;
+        }
+        id('romaji').innerHTML=id('anglo').innerHTML = '-';
+    } else {
+        id('anglo').innerHTML=word.anglo;
+        id('kanji').innerHTML=id('kana').innerHTML=id('romaji').innerHTML='-';
+        step=4;
+    }
+    console.log('wordPanel is '+id('wordPanel').style.display);
+    cardIndex=(cardIndex+cardStep)%words.length; // ready for next flashcard
+}
+// LOAD VOCABULARY
+function load() {
+	var data=localStorage.getItem('GoData');
+	if(!data) {
+		message('NO DATA');
+		latest=new Date(0);
+		return;
 	}
-	id('dataMessage').innerText='';
-	id('buttonBackup').disabled=false;
-	hide('dataDialog');
+	console.log('data: '+data.length+' bytes');
+    data=JSON.parse(data);
+    latest=data.timestamp;
+    if(!latest) latest=new Date(0);
+    words=data.words;
+    console.log(words.length+' words loaded - latest: '+words[words.length-1].romaji);
+    id('wordCount').innerText=words.length+' words';
+}
+// SAVE VOCABULARY
+function save() {
+	console.log('save '+words.length+' words');
+	var data={"timestamp":new Date(), "words":words}
+	var json=JSON.stringify(data);
+	window.localStorage.setItem('GoData',json);
+	console.log('data saved to GoData');
+}
+/* BACKUP
+function backup() {
+    console.log("EXPORT");
+    var fileName="GoData.json";
+    var data={
+        'words': words
+    };
+    var json=JSON.stringify(data);
+    console.log(words.length+" words to save");
+    var blob=new Blob([json],{type: "data:application/json"});
+    var a=document.createElement('a');
+    a.style.display='none';
+    var url=window.URL.createObjectURL(blob);
+    a.href=url;
+    a.download=fileName;
+    document.body.appendChild(a);
+    a.click();
+    alert(fileName+" saved to downloads folder");
+    today=Math.floor(new Date().getTime()/86400000);
+    window.localStorage.setItem('backupDay',today);
+    id('dataMessage').innerText='';
+    id('buttonRestore').disabled=false;
+    hide('dataDialog');
+}
+*/
+// SOLID CODE
+function connect() {
+	console.log('CONNECT - logging in');
+	try {
+		auth.login({
+    		oidcIssuer:"https://privatedatapod.com",
+    		redirectUrl:window.location.href,
+    		clientName:"Go"
+    	});
+	}
+	catch(error) {console.error(error.message);}
+}
+auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
+	if(session.info.isLoggedIn) {
+		console.log('logged in as '+session.info.webId);
+		message('LOGGED IN',false);
+    	sync();
+	}
 });
-id('buttonBackup').addEventListener('click',backup);
+async function sync() {
+	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
+	console.log('latest is '+latest);
+	message('SYNC - DOWNLOAD?',true);
+	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/GoData.json',
+	{ // ONLY RESTORE DATA FROM POD IF NEWER THAN CURRENT LOCAL DATA
+		method: 'GET',
+		headers: {'If-Modified-Since':latest}
+	});
+	console.log('response: '+response.ok);
+	if(response.ok) {
+		var body=await response.json();
+		console.log('response - last modified: '+response.lastModified);
+		words=body.words;
+		message(words.length+' words downloaded',false);
+		save();
+		disconnect();
+	}
+	else { // local data is newer - upload to pod
+		message('no download - UPLOAD',false);
+		upload();
+	}
+	syncDay=new Date()/86400000;
+	window.localStorage.setItem('syncDay',syncDay);
+	load(); // ensure working with latest dataset
+}
+async function upload() {
+	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
+  	console.log("BACKUP");
+  	console.log(words.length+" words - upload");
+	if(words.length<1) {
+		message('NO DATA');
+		disconnect();
+		return;
+	}
+	var fileName="drive/GoData.json";
+	var data={
+        'words': words
+    };
+    var json=JSON.stringify(data);
+	try {
+		response=await session.fetch('https://elvinibbotson.privatedatapod.com/'+fileName,{
+			method:'PUT',
+			headers:{'Content-Type':'application/json'},
+			body:json
+		});
+		if(!response.ok) {
+    		throw new Error(`Response status: ${response.status}`);
+    	}
+    	console.log('data uploaded, status: '+response.status);
+    	message(items.length+' items uploaded');
+    	syncDay=new Date()/86400000;
+		window.localStorage.setItem('syncDay',syncDay);
+		disconnect();
+	}
+	catch (error) {console.error(error.message);alert(error.message);}
+}
+async function disconnect() {
+	var response=await session.logout({logoutType: 'app'});
+	console.log('logout response: ${response.status}');
+}
+// DISPLAY MESSAGE
+function message(text) {
+	id('message').innerText=text;
+	showDialog('messageDialog',true);
+}
+// UTILITIES
 function nextStep() {
 	// ******* COULD ALL GO IN BUTTONNEXTSAVE LISTENER?  *********
 	console.log("input: " + id('wordField').value);
@@ -353,85 +500,25 @@ function showMatch() {
     id('romaji').innerHTML=word.romaji;
     id('anglo').innerHTML=word.anglo;
 }
-// RANDOM FLASHCARD
-function flashcard(first) {
-	console.log('FLASHCARD - first? '+first);
-    if(first) {
-        cardIndex=Math.floor(Math.random()*words.length);
-        cardStep=1+Math.floor(Math.random()*5); // flashcards step by 1-5 words
-        console.log("flashcard "+cardIndex +" step by "+cardStep);
+function showDialog(dialog,show) {
+    console.log('show '+dialog+': '+show);
+    if(currentDialog) id(currentDialog).style.display='none';
+    if(show) {
+        id(dialog).style.display='block';
+        currentDialog=dialog;
+        // hide('buttonAdd');
+        // hide('buttonFind');
+        id('curtain').style.height='100%';
     }
-    console.log("flashcard "+cardIndex);
-    wordIndex=cardIndex;
-    word=words[wordIndex];
-    console.log(word.kanji+','+word.kana+','+word.anglo);
-    if(lang=='Japanese') {
-        id('kanji').innerHTML=word.kanji;
-        if(word.kanji) {
-            id('kana').innerHTML='-';
-            step=1;
-        } else { // no kanji
-            id('kana').innerHTML=word.kana;
-            step=2;
-        }
-        id('romaji').innerHTML=id('anglo').innerHTML = '-';
-    } else {
-        id('anglo').innerHTML=word.anglo;
-        id('kanji').innerHTML=id('kana').innerHTML=id('romaji').innerHTML='-';
-        step=4;
+    else {
+        id(dialog).style.display='none';
+        currentDialog=null;
+        // hide('buttonAdd');
+        // hide ('buttonFind');
+        id('curtain').style.height='0';
     }
-    console.log('wordPanel is '+id('wordPanel').style.display);
-    cardIndex=(cardIndex+cardStep)%words.length; // ready for next flashcard
+    console.log('current dialog: '+currentDialog);
 }
-// LOAD VOCABULARY
-function load() {
-	var data=localStorage.getItem('GoData');
-	if(!data) {
-		message('NO DATA');
-		latest=new Date(0);
-		return;
-	}
-	console.log('data: '+data.length+' bytes');
-    data=JSON.parse(data);
-    latest=data.ltimestamp;
-    if(!latest) latest=new Date(0);
-    words=data.words;
-    console.log(words.length+' words loaded - latest: '+words[words.length-1].romaji);
-    id('wordCount').innerText=words.length+' words';
-}
-// SAVE VOCABULARY
-function save() {
-	console.log('save '+words.length+' words');
-	var data={"timestamp":new Date(), "words":words}
-	var json=JSON.stringify(words);
-	window.localStorage.setItem('GoData',json);
-	console.log('data saved to GoData');
-}
-// BACKUP
-function backup() {
-    console.log("EXPORT");
-    var fileName="GoData.json";
-    var data={
-        'words': words
-    };
-    var json=JSON.stringify(data);
-    console.log(words.length+" words to save");
-    var blob=new Blob([json],{type: "data:application/json"});
-    var a=document.createElement('a');
-    a.style.display='none';
-    var url=window.URL.createObjectURL(blob);
-    a.href=url;
-    a.download=fileName;
-    document.body.appendChild(a);
-    a.click();
-    alert(fileName+" saved to downloads folder");
-    today=Math.floor(new Date().getTime()/86400000);
-    window.localStorage.setItem('backupDay',today);
-    id('dataMessage').innerText='';
-    id('buttonRestore').disabled=false;
-    hide('dataDialog');
-}
-// UTILITIES
 function show(d) {
 	console.log('show '+d);
 	id(d).style.display='block';
@@ -442,11 +529,15 @@ function hide(d) {
 	// if(d=='wordPanel') return;
 	id(d).style.display='none';
 }
+function message(text) {
+	id('message').innerText=text;
+	showDialog('messageDialog',true);
+}
 // START-UP CODE
 console.log("STARTING");
 console.log('screen size: '+screen.width+'x'+screen.height);
 load();
-// implement service worker if browser is PWA friendly
+/* implement service worker if browser is PWA friendly
 if (navigator.serviceWorker.controller) {
     console.log('Active service worker found, no need to register')
 } else { //Register the ServiceWorker
@@ -454,3 +545,4 @@ if (navigator.serviceWorker.controller) {
         console.log('Service worker has been registered for scope:' + reg.scope);
     });
 }
+*/

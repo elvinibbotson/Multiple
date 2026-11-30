@@ -24,6 +24,15 @@ var months="JanFebMarAprMayJunJulAugSepOctNovDec";
 // solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
+// TAP HEADER
+id('heading').addEventListener('click',function() {
+	if(!account) toggleDialog('syncDialog',true);
+})
+// TAP SYNC
+id('buttonSync').addEventListener('click',function() {
+	toggleDialog('syncDialog',false);
+	connect();
+});
 // DRAG LEFT/RIGHT ACTIONS
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -327,11 +336,11 @@ function listAccounts() {
 			grandTotal+=parseInt(accounts[i].balance);
 			var listItem=document.createElement('li'); // add account to accounts list...
 			listItem.index=i;
-	  		listItem.classList.add('list-item');
+	  		// listItem.classList.add('list-item');
 			html="<b>"+trim(accounts[i].name,20)+"</b>";
 			if(accounts[i].balance<0) html+="<span class='amount-debit'>";
 			else html+="<span class='amount'>";
-			html+=pp(accounts[i].balance)+"</span>";
+			html+=pp(accounts[i].balance)+"</span></br></br>";
 			listItem.innerHTML=html;
 			listItem.addEventListener('click', function(){acIndex=this.index; openAccount();});
 			id('list').appendChild(listItem);

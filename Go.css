@@ -1,0 +1,203 @@
+/*
+html, body {
+  padding: 0;
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  font-family: 'Courier',monospace;
+  font-weight: 400;
+  color: #444;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale; }
+html {
+  overflow: hidden; }
+body {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+  -webkit-flex-direction: column;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  -webkit-flex-wrap: nowrap;
+      -ms-flex-wrap: nowrap;
+          flex-wrap: nowrap;
+  -webkit-box-pack: start;
+  -webkit-justify-content: flex-start;
+      -ms-flex-pack: start;
+          justify-content: flex-start;
+  -webkit-box-align: stretch;
+  -webkit-align-items: stretch;
+      -ms-flex-align: stretch;
+          align-items: stretch;
+  -webkit-align-content: stretch;
+      -ms-flex-line-pack: stretch;
+          align-content: stretch;
+  font-size: 1.2em;
+  background: "#444"
+}
+button {
+	height: 36px;
+	margin: 5px;
+	font-size: 1em;
+	color: white;
+	background-color: black;
+	border: none;
+	border-radius: 50%;
+	float: right;
+}
+input {
+	position: absolute;
+	width: 50%;
+	height: 30px;
+	margin: 5px;
+	color: white;
+	background-color: black;
+	border: 1px solid white;
+	border-radius: 5px;
+	font-size: 1.2em;
+}
+.content {
+    margin: 10px;
+}
+*/
+.flashcardButton {
+  height: 40px;
+  margin: 5px;
+  border: solid 1px white;
+  border-radius: 5px;
+  font-size: 1.2em;
+  color: white;
+  background: none;
+}
+/*
+.round-button {
+	display: block;
+	position: fixed;
+	width: 50px;
+	height: 50px;
+	border: none;
+	border-radius: 50%;
+	background: dimgray;
+	z-index: 100;
+}
+.text-button {
+	border: none;
+	margin: 15px;
+	padding: 5px;
+	font-size:1.2em;
+	font-weight: bold;
+	color: white;
+	background: none;
+	float: right;
+}
+.dialog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 5px;
+  font-size: 1em;
+  color: white;
+  background: black;
+  display: none;
+  z-index: 100;
+}
+.dialog-title {
+  font-size: 1em;
+  font-weight: bold;
+}
+.dialog-body {
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 1em;
+}
+.dialog-buttons {
+	position: absolute;
+	bottom: 0;
+	width: 90%;
+	margin: 5%;
+}
+#main {
+    width: 100%;
+    position: relative;
+    color: white;
+    background-color: dimgray;
+    padding-top: 10px;
+  -webkit-box-flex: 1;
+  -webkit-flex: 1;
+      -ms-flex: 1;
+          flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#background {
+	position: absolute;
+	top: 60px;
+}
+#header {
+  width: 100%;
+  height: 50px;
+  color: white;
+  background: black;
+  position: fixed;
+  vertical-align: middle;
+  padding-left: 10px;
+  font-family: 'Courier',monospace;
+  z-index: 10;
+}
+#headerTitle {
+  font-weight: bold;
+  font-size: 1.5em;
+  margin: 0;
+}
+#wordcount {
+    position: relative;
+    left: 80px;
+    bottom: 20px;
+    color: white;
+    font-size: 1em;
+}
+#background {
+	height: 100%;
+}
+*/
+#flashcardDialog, #findDialog {
+	height: 50px;
+	z-index: 100;
+}
+#buttonFind {
+	bottom: 20px;
+	left: 20px;
+}
+#find {
+	margin: 5px;
+	float: right;
+}
+#buttonAdd {
+	right: 20px;
+	bottom: 20px;
+}
+#wordDialog {
+	height: 30%;
+}
+#wordPanel {
+  position: absolute;
+  top: 50px;
+  height: 30%;
+  background: black;
+}
+#kanji {
+  font-size: 1.5em;
+}
+#kanjiField {
+  width: 100%;
+  height: 50px;
+  font-size: 2em;
+}
+#buttonDelete {
+	float: left;
+}
