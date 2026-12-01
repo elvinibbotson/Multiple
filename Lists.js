@@ -17,6 +17,9 @@ var months="JanFebMarAprMayJunJulAugSepOctNovDec";
 var dragStart={};
 var syncDay;
 var latest;
+var keyCode=null;
+var locked=true;
+var secure=false;
 // solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
@@ -95,13 +98,6 @@ function showDialog(dialog,show) {
     }
     console.log('current dialog: '+currentDialog);
 }
-/* TAP ON HEADER
-id('heading').addEventListener('click',function() {
-	window.location.href='index.html';
-})
-
-id('buttonSync').addEventListener('click',connect);
-*/
 // ADD NEW ITEM
 id('buttonNew').addEventListener('click', function(){
 	item={};
@@ -123,8 +119,9 @@ id('addListButton').addEventListener('click',function() {
 	id('listField').value='';
 	id('checkAlpha').checked=false;
 	id('checkBoxes').checked=false;
+	id('secure').checked=secure;
 	id('deleteListButton').style.display='none';
-	id('listSaveButton').style.display='none';
+	// id('listSaveButton').style.display='none';
 	id('listAddButton').style.display='block';
 	item={};
     item.type=1;
@@ -132,6 +129,7 @@ id('addListButton').addEventListener('click',function() {
 	showDialog('listDialog',true);
 })
 id('addNoteButton').addEventListener('click',function() {
+	console.log('add new note - secure? '+secure);
 	showDialog('noteDialog',true);
 })
 // FIND ITEM
@@ -201,6 +199,17 @@ function find() {
 		id('list').appendChild(listItem);
 	}
 }
+// DELETE EMPTY LIST
+id('buttonDelete').addEventListener('click',function() {
+	items.splice(itemIndex,1);
+	path.pop();
+	depth--;
+	list.path='';
+	console.log('list deleted');
+	// showDialog('listDialog',false);
+	save();
+	loadList();
+})
 // MOVE UP/DOWN
 id('noteUpButton').addEventListener('click', function() {move(true);})
 id('noteDownButton').addEventListener('click', function() {move(false);})
@@ -226,6 +235,8 @@ id('noteAddButton').addEventListener('click',function() {
 	item.text=id('noteField').value;
 	item.path=list.path;
 	item.type=list.type-1;
+	if(item.type>7) item.text=cryptify(item.text,keyCode);
+	console.log('new note - '+item.text);
 	if(list.type<4) {
 		if(notes.length>0) {
 			var highest=items[notes[notes.length-1]].index;
@@ -259,14 +270,17 @@ id('deleteNoteButton').addEventListener('click',function() {
 id('listAddButton').addEventListener('click',function() {
 	if(id('checkBoxes').checked) item.type|=2;
 	if(id('checkAlpha').checked) item.type|=4;
+	if(id('secure').checked) item.type|=8;
 	console.log('list type: '+item.type);
 	item.text=id('listField').value;
+	if(item.type>7) item.text=cryptify(item.text,keyCode);
 	console.log('new list: '+item.text+' type '+item.type+' path '+item.path);
 	items.push(item);
 	showDialog('listDialog',false);
 	save();
 	loadList();
 })
+/*
 id('listSaveButton').addEventListener('click',function() {
 	if(id('checkBoxes').checked) item.type|=2;
 	if(id('checkAlpha').checked) item.type|=4;
@@ -276,15 +290,7 @@ id('listSaveButton').addEventListener('click',function() {
 	showDialog('listDialog',false);
 	populateList();
 })
-id('deleteListButton').addEventListener('click',function() {
-	items.splice(itemIndex,1);
-	path.pop();
-	depth--;
-	list.path='';
-	console.log('list deleted');
-	showDialog('listDialog',false);
-	loadList();
-})
+*/
 function checkItem(n) {
     items[notes[n]].checked=!items[notes[n]].checked;
     console.log(items[notes[n]].text+" checked is "+items[notes[n]].checked);
@@ -293,6 +299,7 @@ function checkItem(n) {
 // LOAD LIST ITEMS
 function loadList() {
 	console.log("load children of list.path "+list.path+" - depth: "+depth);
+	if(secure && locked) getPIN();
 	if(list.path=='') {
 	    list.type=1;
 	    path=[];
@@ -304,6 +311,7 @@ function loadList() {
 	notes=[];
 	for(var i=0;i<items.length;i++) {
 		if(items[i].path==list.path) {
+			if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 			if(items[i].type&1) lists.push(i); // add index of list item to lists[]...
 			else notes.push(i); // ...or to notes[]
 			console.log('list item '+i+': '+items[i].text);
@@ -330,7 +338,9 @@ function populateList() {
 	    }
 	    console.log('list.path: '+list.path);
 		id('heading').innerHTML=list.path;
+		id('heading').style.color=(list.type&8)?'#FF0':'#FFF';
 		id('buttonFind').style.display='none';
+		id('buttonDelete').style.display=((lists.length<1)&&(notes.length<1))?'block':'none';
 	}
 	// show lists first, sorted alphabetically
 	lists.sort(function(a,b){ // always sort list items alphabetically...
@@ -362,9 +372,12 @@ function populateList() {
 			console.log('open list '+list.name+' type:'+list.type+' path: '+list.path);
 			depth++;
 			path.push(list.name);
+			secure=(item.type>7);
 			loadList();
 		});
 		listItem.style.fontWeight='bold'; // lists are bold
+		console.log('list '+i+' type: '+items[lists[i]].type);
+		if(items[lists[i]].type&8) listItem.style.color='#FF0'; // secure lists are red
 		id('list').appendChild(listItem);
 	}
 	for(var i in notes) { // ...then notes
@@ -414,13 +427,14 @@ function load() {
 	data=JSON.parse(data);
 	latest=data.timestamp;
 	if(!latest) latest=new Date(0);
+	keyCode=data.keyCode;
 	items=data.items;
 	console.log(items.length+' items');
 	list.path='';
 	loadList();
 }
 function save() {
-	var data={"timestamp":new Date(), "items":items};
+	var data={"timestamp":new Date(),"keyCode":keyCode,"items":items};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('ListsData',json);
 	console.log(items.length+' items saved');
@@ -503,19 +517,88 @@ async function disconnect() {
 	var response=await session.logout({logoutType: 'app'});
 	console.log('logout response: ${response.status}');
 }
+// GET PIN
+function getPIN() {
+	showDialog('keyDialog',true);
+	if(!keyCode) { // first use - set a PIN
+		console.log('set new PIN');
+    	keyCode=null;
+    	id('keyTitle').innerText='set a PIN';
+    	id('pinField').innerText='';
+    	pin='';
+	}
+	else { // start-up - enter PIN
+		console.log('encrypted keyCode: '+keyCode);
+		keyCode=cryptify(keyCode,'secrets'); // saved key was encrypted
+		console.log("decoded keyCode: "+keyCode);
+		id('keyTitle').innerText='PIN';
+		id('pinField').innerText='';
+		pin='';
+    	id('keyCheck').value=keyCode;
+    	console.log('wait for keycode');
+	}
+}
+// KEY CHECK
+function tapKey(n) {
+	// console.log(n+' tapped');
+	if(n=='<') {
+		console.log('BACKSPACE');
+		var l=pin.length;
+		if(l>0) pin=pin.substr(0,l-1);
+		console.log('pin: '+pin);
+		id('pinField').innerHTML='';
+		while(l>1) {
+			id('pinField').innerHTML+='*';
+			l--;
+		}
+		return false;
+	}
+	pin+=n;
+	id('pinField').innerHTML+='*';
+	// console.log('pin: '+pin);
+	if(pin.length>3) { // 4 digits entered
+		console.log("pin: "+pin);
+		if(keyCode===null) { // set keyCode - step 1
+			keyCode=pin;
+			id('keyCheck').value=pin;
+			id('pinField').innerText='';
+			pin='';
+			id('keyTitle').innerText='confirm PIN';
+        	return;
+    	}
+    	else if(pin==id('keyCheck').value) { // set keyCode step 2 or unlock
+        	// window.localStorage.keyCode=cryptify(pin,'secrets');
+        	console.log('keyCode: '+keyCode);
+        	keyCode=cryptify(keyCode,'secrets'); // encrypt keyCode
+        	locked=false;
+        	showDialog('keyDialog',false);
+        	return true;
+    	}
+    	else { // wrong PIN - try again
+    		id('pinField').innerText='';
+			pin='';
+    	}
+	}
+}
+// ENCRYPT/DECRYPT TEXT USING KEY
+	function cryptify(value,key) {
+		var i=0;
+		var result="";
+		var k;
+		var v;
+		for (i=0;i<value.length;i++) {
+			k=key.charCodeAt(i%key.length);
+			v=value.charCodeAt(i);
+			result+=String.fromCharCode(k ^ v);
+		}
+		return result;
+	};
 // DISPLAY MESSAGE
 function message(text) {
 	id('message').innerText=text;
 	showDialog('messageDialog',true);
 }
 // START-UP CODE
-/*
-latest=window.localStorage.getItem('latest');
-if(!latest) {
-	latest=new Date(0).toString(); // default to 1970
-	window.localStorage.setItem('latest',latest);
-}
-*/
 syncDay=window.localStorage.getItem('syncDay');
 if(!syncDay) {
 	syncDay=new Date(0)/86400000; // default to 1970

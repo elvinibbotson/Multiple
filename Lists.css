@@ -209,6 +209,17 @@ li {
 	display: 'block';
 }
 */
+.key-button {
+	width: 70px;
+	height: 70px;
+	border:none;
+	margin: 15px;
+	padding: 5px;
+	color: white;
+	font-size: 3em;
+	font-weight: bold;
+	background: none;
+}
 #addDialog {
 	position: fixed;
 	right: 0;
@@ -222,6 +233,11 @@ li {
 	z-index: 20;
 	display: none;
 }
+#buttonDelete {
+	left: 20px;
+	background: url(exit.svg) center center no-repeat;
+	display: 'none';
+}
 #listUpButton, #noteUpButton {
     background: url(up24px.svg) center center no-repeat;
     float: left;
@@ -230,7 +246,7 @@ li {
     background: url(down24px.svg) center center no-repeat;
     float: left;
 }
-#deleteListButton, #deleteNoteButton {
+#deleteNoteButton {
 	float: left;
 	margin-right: 30px;
     background: url(delete24px.svg) center center no-repeat;
@@ -239,7 +255,7 @@ li {
     background: url(add24px.svg) center center no-repeat;
     float: right;
 }
-#listSaveButton, #noteSaveButton {
+#noteSaveButton {
     background: url(ok24px.svg) center center no-repeat;
     float: right;
 }
