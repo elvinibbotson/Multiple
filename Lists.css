@@ -233,20 +233,22 @@ li {
 	z-index: 20;
 	display: none;
 }
+/*
 #buttonDelete {
 	left: 20px;
 	background: url(exit.svg) center center no-repeat;
 	display: 'none';
 }
-#listUpButton, #noteUpButton {
+*/
+#noteUpButton {
     background: url(up24px.svg) center center no-repeat;
     float: left;
 }
-#listDownButton, #noteDownButton {
+#noteDownButton {
     background: url(down24px.svg) center center no-repeat;
     float: left;
 }
-#deleteNoteButton {
+#deleteListButton, #deleteNoteButton {
 	float: left;
 	margin-right: 30px;
     background: url(delete24px.svg) center center no-repeat;
@@ -255,7 +257,7 @@ li {
     background: url(add24px.svg) center center no-repeat;
     float: right;
 }
-#noteSaveButton {
+#listSaveButton, #noteSaveButton {
     background: url(ok24px.svg) center center no-repeat;
     float: right;
 }

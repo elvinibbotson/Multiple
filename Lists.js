@@ -26,6 +26,20 @@ const session=auth.getDefaultSession();
 // TAP HEADER
 id('heading').addEventListener('click',function() {
 	if(depth<1) showDialog('syncDialog',true);
+	else {
+		list=items[itemIndex];
+		console.log('list: '+list.text+'; type: '+list.type);
+		// if(list.type>7) id('listField').value=cryptify(list.text,keyCode);
+		// else 
+		id('listField').value=list.text;
+		id('checkBoxes').checked=list.type&2;
+		id('checkAlpha').checked=list.type&4;
+		id('checkSecure').checked=list.type>7;
+		id('deleteListButton').style.display='block';
+		id('listSaveButton').style.display='block';
+		id('listAddButton').style.display='none';
+		showDialog('listDialog',true);
+	}
 })
 // TAP SYNC
 id('buttonSync').addEventListener('click',function() {
@@ -119,9 +133,9 @@ id('addListButton').addEventListener('click',function() {
 	id('listField').value='';
 	id('checkAlpha').checked=false;
 	id('checkBoxes').checked=false;
-	id('secure').checked=secure;
+	id('checkSecure').checked=secure;
 	id('deleteListButton').style.display='none';
-	// id('listSaveButton').style.display='none';
+	id('listSaveButton').style.display='none';
 	id('listAddButton').style.display='block';
 	item={};
     item.type=1;
@@ -199,17 +213,6 @@ function find() {
 		id('list').appendChild(listItem);
 	}
 }
-// DELETE EMPTY LIST
-id('buttonDelete').addEventListener('click',function() {
-	items.splice(itemIndex,1);
-	path.pop();
-	depth--;
-	list.path='';
-	console.log('list deleted');
-	// showDialog('listDialog',false);
-	save();
-	loadList();
-})
 // MOVE UP/DOWN
 id('noteUpButton').addEventListener('click', function() {move(true);})
 id('noteDownButton').addEventListener('click', function() {move(false);})
@@ -235,7 +238,7 @@ id('noteAddButton').addEventListener('click',function() {
 	item.text=id('noteField').value;
 	item.path=list.path;
 	item.type=list.type-1;
-	if(item.type>7) item.text=cryptify(item.text,keyCode);
+	// if(item.type>7) item.text=cryptify(item.text,keyCode);
 	console.log('new note - '+item.text);
 	if(list.type<4) {
 		if(notes.length>0) {
@@ -248,7 +251,7 @@ id('noteAddButton').addEventListener('click',function() {
 	items.push(item);
 	console.log("new note:"+item.text+"type:"+item.type+" path:"+item.path+' index:'+item.index+" added");
 	showDialog('noteDialog',false);
-	save(); // WAS saveData();
+	save();
 	loadList();
 })
 id('noteSaveButton').addEventListener('click',function() {
@@ -270,27 +273,38 @@ id('deleteNoteButton').addEventListener('click',function() {
 id('listAddButton').addEventListener('click',function() {
 	if(id('checkBoxes').checked) item.type|=2;
 	if(id('checkAlpha').checked) item.type|=4;
-	if(id('secure').checked) item.type|=8;
-	console.log('list type: '+item.type);
+	if(id('checkSecure').checked) item.type|=8;
+	console.log('add new list type: '+item.type);
 	item.text=id('listField').value;
-	if(item.type>7) item.text=cryptify(item.text,keyCode);
-	console.log('new list: '+item.text+' type '+item.type+' path '+item.path);
+	// if(item.type>7) item.text=cryptify(item.text,keyCode);
+	console.log('add new list: '+item.text+' type '+item.type+' path '+item.path);
 	items.push(item);
 	showDialog('listDialog',false);
 	save();
 	loadList();
 })
-/*
 id('listSaveButton').addEventListener('click',function() {
 	if(id('checkBoxes').checked) item.type|=2;
 	if(id('checkAlpha').checked) item.type|=4;
+	if(id('checkSecure').checked) item.type|=8;
 	console.log('list type: '+item.type);
 	item.text=id('listField').value;
+	// if(item.type>7) item.text=cryptify(item.text,keyCode);
 	items[itemIndex]=item;
 	showDialog('listDialog',false);
+	save();
 	populateList();
 })
-*/
+id('deleteListButton').addEventListener('click',function() {
+	items.splice(itemIndex,1);
+	path.pop();
+	depth--;
+	list.path='';
+	console.log('list deleted');
+	showDialog('listDialog',false);
+	save();
+	loadList();
+})
 function checkItem(n) {
     items[notes[n]].checked=!items[notes[n]].checked;
     console.log(items[notes[n]].text+" checked is "+items[notes[n]].checked);
@@ -311,7 +325,7 @@ function loadList() {
 	notes=[];
 	for(var i=0;i<items.length;i++) {
 		if(items[i].path==list.path) {
-			if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
+			// if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 			if(items[i].type&1) lists.push(i); // add index of list item to lists[]...
 			else notes.push(i); // ...or to notes[]
 			console.log('list item '+i+': '+items[i].text);
@@ -340,7 +354,7 @@ function populateList() {
 		id('heading').innerHTML=list.path;
 		id('heading').style.color=(list.type&8)?'#FF0':'#FFF';
 		id('buttonFind').style.display='none';
-		id('buttonDelete').style.display=((lists.length<1)&&(notes.length<1))?'block':'none';
+		id('deleteListButton').style.display=((lists.length<1)&&(notes.length<1))?'block':'none';
 	}
 	// show lists first, sorted alphabetically
 	lists.sort(function(a,b){ // always sort list items alphabetically...
@@ -413,6 +427,7 @@ function populateList() {
 			id('noteSaveButton').style.display='none';
 			showDialog('noteDialog',true);
 		})
+		if(items[notes[i]].type&8) listItem.style.color='#FF0'; // secure lists are red
 		id('list').appendChild(listItem);
 	}
 }
@@ -429,15 +444,24 @@ function load() {
 	if(!latest) latest=new Date(0);
 	keyCode=data.keyCode;
 	items=data.items;
-	console.log(items.length+' items');
+	console.log('latest: '+latest+'; keyCode: '+keyCode+'; '+items.length+' items');
 	list.path='';
+	for(var i in items) { // decrypt secure items
+		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
+	}
 	loadList();
 }
 function save() {
+	for(var i in items) { // encrypt secure items
+		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
+	}
 	var data={"timestamp":new Date(),"keyCode":keyCode,"items":items};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('ListsData',json);
 	console.log(items.length+' items saved');
+	for(var i in items) { // decrypt secure items again
+		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
+	}
 }
 // SOLID CODE
 function connect() {
