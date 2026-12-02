@@ -82,12 +82,6 @@ id('main').addEventListener('touchend', function(event) {
     	}
     }
 })
-// TAP HEADER
-/*
-id('headerTitle').addEventListener('click',function() {
-	window.location='index.html';
-})
-*/
 id('buttonSync').addEventListener('click',connect);
 // NEW BUTTON: create new account or transaction
 id('buttonNew').addEventListener('click',function() {
@@ -144,10 +138,10 @@ id('buttonAddNewAccount').addEventListener('click',function() {
 		tx.text="B/F";
 		tx.checked=false;
 		tx.transfer="none";
-		// OLD if(id('newAccountInvestmentFlag').checked) tx.transfer="investment";
 		tx.monthly=false;
 		logs.push(tx);
 		toggleDialog('newAccountDialog', false);
+		save();
 		listAccounts();
 	  }
 })
@@ -377,7 +371,6 @@ function listTransactions() {
 	list=[];
 	for(var i=0;i<logs.length;i++) { // build list of indeces of account logs
 		if(logs[i].account==account.name) {
-			// console.log('add log '+i+': '+logs[i].text+'; '+logs[i].amount+'; transfer: '+logs[i].transfer);
 			list.push(i);
 		}
 	}
@@ -395,8 +388,6 @@ function listTransactions() {
 		list.shift(); // remove first transaction from list
 		logs.splice(earliest,1); // ...and delete what was earliest log...
 		console.log('list of '+list.length+' now starts with '+logs[list[0]].text);
-		// console.log(' and ends with '+logs[list[list.length-1]].text);
-		// save(); // writeData(); WAS saveLogs();
 		listTransactions(); // recursion
 	}
 	var item=null;
@@ -432,7 +423,7 @@ function listTransactions() {
 		});
 		listItem.appendChild(itemCheck);
 		var itemText=document.createElement('span');
-		itemText.style='margin-right:50px;';
+		itemText.style='margin-right:40%;';
 		itemText.index=i;
 		d=tx.date;
 		mon=parseInt(d.substr(5,2))-1;
@@ -450,7 +441,7 @@ function listTransactions() {
 	}
 	id('txSign').innerHTML='-'; // default to debit
 	accounts[acIndex].balance=balance;
-	html=trim(account.name,15)+"<span class='amount'>";
+	html=trim(account.name,12)+"<span class='amount'>";
 	if(balance<0) html+="-";
 	html+=pp(balance)+"</span>";
 	id('headerTitle').innerHTML=html;

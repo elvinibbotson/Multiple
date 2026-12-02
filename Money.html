@@ -15,7 +15,6 @@
 <header id='header'>
     <div id="heading">
         <span id="headerTitle">Accounts</span>
-        <!--button id="buttonSync" class="sync-button"-->
     </div>
 </header>
 <main id="main">
@@ -40,10 +39,12 @@
     		<select id="txAccountChooser"></select> >
     		<select id="txTransferChooser"></select>
     	</div>
-		<div class="dialog-body"><input type="date" id="txDateField"/><span style='float:right;'>balance <span id='txBalance'>£.pp</span></span></div>
+		<div class="dialog-body"><input type="date" id="txDateField"/><span style='float:right;'>monthly<input type='checkbox' class='check' id='txMonthly'/></span></div>
+		
 		<div class="dialog-body"><button id='txSign' class='sign'>+</button>&nbsp;<input type="number" id="txAmountField"/>
-	    	<span style='float:right;'>monthly<input type='checkbox' class='check' id='txMonthly'/></span>
+	    	
 	    </div>
+	    <div><span style='float:right;'>balance <span id='txBalance'>£.pp</span></span></div>
     	<div class="dialog-body"><input type="text" id="txTextField"/></div>
     	<div class="dialog-buttons">
     		<button id="buttonAddTx" class="add-button"></button>

@@ -32,8 +32,8 @@ input[type=radio] {
 input[type=checkbox] {
     width: 24px;
     height: 24px;
-    margin-left: 10px;
-    margin-right: 10px;
+    margin-left: 5px;
+    margin-right: 5px;
     /* float: left; */
 }
 input[type=date] {
@@ -238,7 +238,7 @@ li {
 	height: 26px;
 	padding: 5px;
 	margin-left: 10px;
-	font-size: 1.5em;
+	font-size: 1.2em;
 	font-weight: bold;
 	background-color: #000;
 }
