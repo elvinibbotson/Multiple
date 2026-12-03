@@ -251,6 +251,7 @@ id('noteAddButton').addEventListener('click',function() {
 	items.push(item);
 	console.log("new note:"+item.text+"type:"+item.type+" path:"+item.path+' index:'+item.index+" added");
 	showDialog('noteDialog',false);
+	if((item.type>7)&&(keyCode===null)) getPIN(); // creating first secure item
 	save();
 	loadList();
 })
@@ -280,6 +281,7 @@ id('listAddButton').addEventListener('click',function() {
 	console.log('add new list: '+item.text+' type '+item.type+' path '+item.path);
 	items.push(item);
 	showDialog('listDialog',false);
+	if((item.type>7)&&(keyCode===null)) getPIN(); // creating first secure item
 	save();
 	loadList();
 })
@@ -444,7 +446,7 @@ function load() {
 	if(!latest) latest=new Date(0);
 	keyCode=data.keyCode;
 	console.log('keyCode: '+keyCode);
-	if(!keyCode) getPIN();
+	// if(keyCode===null) getPIN();
 	items=data.items;
 	console.log('latest: '+latest+'; keyCode: '+keyCode+'; '+items.length+' items');
 	list.path='';
