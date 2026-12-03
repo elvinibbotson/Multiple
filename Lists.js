@@ -443,6 +443,7 @@ function load() {
 	latest=data.timestamp;
 	if(!latest) latest=new Date(0);
 	keyCode=data.keyCode;
+	console.log('keyCode: '+keyCode);
 	if(!keyCode) getPIN();
 	items=data.items;
 	console.log('latest: '+latest+'; keyCode: '+keyCode+'; '+items.length+' items');
