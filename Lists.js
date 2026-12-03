@@ -28,9 +28,7 @@ id('heading').addEventListener('click',function() {
 	if(depth<1) showDialog('syncDialog',true);
 	else {
 		list=items[itemIndex];
-		console.log('list: '+list.text+'; type: '+list.type);
-		// if(list.type>7) id('listField').value=cryptify(list.text,keyCode);
-		// else 
+		console.log('list: '+list.text+'; type: '+list.type); 
 		id('listField').value=list.text;
 		id('checkBoxes').checked=list.type&2;
 		id('checkAlpha').checked=list.type&4;
