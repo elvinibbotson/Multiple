@@ -15,7 +15,7 @@ var path=[];
 var lastSave=null;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
 var dragStart={};
-var syncDay;
+// var syncDay;
 var latest;
 var keyCode=null;
 var locked=true;
@@ -275,7 +275,6 @@ id('listAddButton').addEventListener('click',function() {
 	if(id('checkSecure').checked) item.type|=8;
 	console.log('add new list type: '+item.type);
 	item.text=id('listField').value;
-	// if(item.type>7) item.text=cryptify(item.text,keyCode);
 	console.log('add new list: '+item.text+' type '+item.type+' path '+item.path);
 	items.push(item);
 	showDialog('listDialog',false);
@@ -436,15 +435,18 @@ function load() {
 	var data=localStorage.getItem('ListsData');
 	if(!data) {
 		latest=new Date(0);
-		message('no data - sync');
+		message('NO DATA');
+		list={"path":null,"type":1};
+		depth=0;
+		if(keyCode===null) getPIN(); // set PIN at first use
 		return;
 	}
 	data=JSON.parse(data);
 	latest=data.timestamp;
 	if(!latest) latest=new Date(0);
-	keyCode=data.keyCode;
+	if(!data.keyCode) getPIN(); // set PIN at first use
+	keyCode=cryptify(data.keyCode,'secret'); // saved key is encrypted
 	console.log('keyCode: '+keyCode);
-	// if(keyCode===null) getPIN();
 	items=data.items;
 	console.log('latest: '+latest+'; keyCode: '+keyCode+'; '+items.length+' items');
 	list.path='';
@@ -457,7 +459,7 @@ function save() {
 	for(var i in items) { // encrypt secure items
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 	}
-	var data={"timestamp":new Date(),"keyCode":keyCode,"items":items};
+	var data={"timestamp":new Date(),"keyCode":cryptify(keyCode,'secret'),"items":items};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('ListsData',json);
 	console.log(items.length+' items saved');
@@ -506,8 +508,8 @@ async function sync() {
 		message('no download - UPLOAD',false);
 		upload();
 	}
-	syncDay=new Date()/86400000;
-	window.localStorage.setItem('syncDay',syncDay);
+	// syncDay=new Date()/86400000;
+	// window.localStorage.setItem('syncDay',syncDay);
 	load(); // ensure working with latest dataset
 }
 async function upload() {
@@ -533,8 +535,8 @@ async function upload() {
     	}
     	console.log('data uploaded, status: '+response.status);
     	message(items.length+' items uploaded');
-    	syncDay=new Date()/86400000;
-		window.localStorage.setItem('syncDay',syncDay);
+    	// syncDay=new Date()/86400000;
+		// window.localStorage.setItem('syncDay',syncDay);
 		disconnect();
 	}
 	catch (error) {console.error(error.message);alert(error.message);}
@@ -546,7 +548,7 @@ async function disconnect() {
 // GET PIN
 function getPIN() {
 	showDialog('keyDialog',true);
-	if(!keyCode) { // first use - set a PIN
+	if(keyCode===null) { // first use - set a PIN
 		console.log('set new PIN');
     	keyCode=null;
     	id('keyTitle').innerText='set a PIN';
@@ -593,9 +595,7 @@ function tapKey(n) {
         	return;
     	}
     	else if(pin==id('keyCheck').value) { // set keyCode step 2 or unlock
-        	// window.localStorage.keyCode=cryptify(pin,'secrets');
         	console.log('keyCode: '+keyCode);
-        	keyCode=cryptify(keyCode,'secrets'); // encrypt keyCode
         	locked=false;
         	showDialog('keyDialog',false);
         	return true;
@@ -607,7 +607,7 @@ function tapKey(n) {
 	}
 }
 // ENCRYPT/DECRYPT TEXT USING KEY
-	function cryptify(value,key) {
+function cryptify(value,key) {
 		var i=0;
 		var result="";
 		var k;
@@ -625,13 +625,15 @@ function message(text) {
 	showDialog('messageDialog',true);
 }
 // START-UP CODE
-syncDay=window.localStorage.getItem('syncDay');
+// syncDay=window.localStorage.getItem('syncDay');
+/*
 if(!syncDay) {
 	syncDay=new Date(0)/86400000; // default to 1970
 	window.localStorage.setItem('syncDay',syncDay);
 }
+*/
 load();
-if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
+// if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
 /* implement service worker if browser is PWA friendly
 if (navigator.serviceWorker.controller) {
 	console.log('Active service worker found, no need to register')
