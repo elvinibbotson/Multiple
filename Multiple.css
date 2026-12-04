@@ -34,7 +34,7 @@ input[type=checkbox] {
     height: 24px;
     margin-left: 5px;
     margin-right: 5px;
-    /* float: left; */
+    float: left;
 }
 input[type=date] {
     width: 20%;

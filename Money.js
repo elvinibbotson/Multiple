@@ -423,13 +423,16 @@ function listTransactions() {
 		});
 		listItem.appendChild(itemCheck);
 		var itemText=document.createElement('span');
-		itemText.style='margin-right:10px;';
+		itemText.style='margin:5px;';
 		itemText.index=i;
 		d=tx.date;
+		d=d.substr(8,2)+'/'+parseInt(d.substr(5,2))
+		/*
 		mon=parseInt(d.substr(5,2))-1;
 		mon*=3;
 		d=d.substr(8,2)+" "+months.substr(mon,3); // +" "+d.substr(2,2);
-		html="<span class='date'>"+d+"</span><span class='comment'>"+trim(tx.text,10)+"</span>";
+		*/
+		html="<span class='date'>"+d+"</span><span class='comment'>"+trim(tx.text,12)+"</span>";
 		var a=tx.amount;
 		if(a<0) html+="<span class='amount-debit'>";
 		else html+="<span class='amount'>";
@@ -703,7 +706,7 @@ function pp(p) { // convert pence to pounds.pence (2 decimals)
 	return amount;
 }
 function trim(text,len) { // trime text to len characters
-	if(text.length>len) text=text.substr(0,len-3)+"...";
+	if(text.length>len) text=text.substr(0,len-3)+"..";
 	return text;
 }
 function day(d) { // get day number from date d

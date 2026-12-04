@@ -25,11 +25,11 @@
 }
 .comment {
     position: absolute;
-    left: 25%;
+    left: 30%;
 }
 .amount {
 	float: right;
-	margin-right: 15px;
+	margin-right: 20px;
 	color: white;
 }
 .amount-debit {
