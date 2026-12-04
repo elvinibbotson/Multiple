@@ -331,7 +331,7 @@ function listAccounts() {
 			var listItem=document.createElement('li'); // add account to accounts list...
 			listItem.index=i;
 	  		// listItem.classList.add('list-item');
-			html="<b>"+trim(accounts[i].name,20)+"</b>";
+			html="<b>"+trim(accounts[i].name,15)+"</b>";
 			if(accounts[i].balance<0) html+="<span class='amount-debit'>";
 			else html+="<span class='amount'>";
 			html+=pp(accounts[i].balance)+"</span></br></br>";
@@ -423,13 +423,13 @@ function listTransactions() {
 		});
 		listItem.appendChild(itemCheck);
 		var itemText=document.createElement('span');
-		itemText.style='margin-right:40%;';
+		itemText.style='margin-right:10px;';
 		itemText.index=i;
 		d=tx.date;
 		mon=parseInt(d.substr(5,2))-1;
 		mon*=3;
 		d=d.substr(8,2)+" "+months.substr(mon,3); // +" "+d.substr(2,2);
-		html="<span class='date'>"+d+"</span><span class='comment'>"+trim(tx.text,15)+"</span>";
+		html="<span class='date'>"+d+"</span><span class='comment'>"+trim(tx.text,10)+"</span>";
 		var a=tx.amount;
 		if(a<0) html+="<span class='amount-debit'>";
 		else html+="<span class='amount'>";
