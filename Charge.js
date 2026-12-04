@@ -16,7 +16,7 @@ var currentDialog;
 var dragStart={};
 var dragX;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-var syncDay; // latest sync
+// var syncDay; // latest sync
 var latest; // latest change
 var capacity=48; // usable battery capacity (kWh) for Peugeot e-208
 // solid session & authentication...
@@ -317,8 +317,8 @@ async function sync() {
 		message('|no download - UPLOAD',false);
 		upload();
 	}
-	syncDay=new Date()/86400000;
-	window.localStorage.setItem('syncDay',syncDay);
+	// syncDay=new Date()/86400000;
+	// window.localStorage.setItem('syncDay',syncDay);
 	load(); // ensure working with latest dataset
 }
 async function upload() {
@@ -344,8 +344,8 @@ async function upload() {
     	}
     	console.log('data saved, status: '+response.status);
     	message(logs.length+' logs uploaded',false);
-    	syncDay=new Date()/86400000;
-		window.localStorage.setItem('syncDay',syncDay);
+    	// syncDay=new Date()/86400000;
+		// window.localStorage.setItem('syncDay',syncDay);
 		disconnect();
 	}
 	catch(error) {console.error(error.message);alert(error.message);}
@@ -365,18 +365,21 @@ function message(text,clear) {
 scr.w=screen.width;
 scr.h=screen.height;
 console.log('screen size: '+scr.w+'x'+scr.h+'px');
-syncDay=window.localStorage.getItem('syncDay');
-console.log('latest sync: '+syncDay);
+// syncDay=window.localStorage.getItem('syncDay');
+// console.log('latest sync: '+syncDay);
+/*
 if(!syncDay) {
 	syncDay=new Date(0)/86400000; // default to 1970
 	window.localStorage.setItem('syncDay',syncDay);
 }
+
 latest=window.localStorage.getItem('latest');
 if(!latest) {
 	latest=new Date(0).toString(); // default to 1970
 	window.localStorage.setItem('latest',latest);
 }
 console.log('latest change: '+latest);
+*/
 load();
 if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
 /* SERVICE WORKER

@@ -15,7 +15,7 @@ var tags=[];
 var findTag=null;
 var currentDialog=null;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-var syncDay; // last sync
+// var syncDay; // last sync
 var latest; // time/date of latest change
 // solid session & authentication...
 const auth=solidClientAuthentication;
@@ -347,8 +347,8 @@ async function sync() {
 		message('|no download - UPLOAD',false);
 		upload();
 	}
-	syncDay=new Date()/86400000;
-	window.localStorage.setItem('syncDay',syncDay);
+	// syncDay=new Date()/86400000;
+	// window.localStorage.setItem('syncDay',syncDay);
 	load(); // ensure working with latest dataset
 }
 async function upload() {
@@ -374,8 +374,8 @@ async function upload() {
     	}
     	console.log('data saved, status: '+response.status);
     	message(logs.length+' logs uploaded');
-    	syncDay=new Date()/86400000;
-		window.localStorage.setItem('syncDay',syncDay);
+    	// syncDay=new Date()/86400000;
+		// window.localStorage.setItem('syncDay',syncDay);
 		disconnect();
 	}
 	catch(error) {console.error(error.message);alert(error.message);}
@@ -397,15 +397,15 @@ function message(text,clear) {
 	latest=new Date(0).toString(); // default to 1970
 	window.localStorage.setItem('latest',latest);
 }
-*/
-// console.log('latest change: '+latest);
+console.log('latest change: '+latest);
 syncDay=window.localStorage.getItem('syncDay');
 if(!syncDay) {
 	syncDay=new Date(0)/86400000; // default to 1970
 	window.localStorage.setItem('syncDay',syncDay);
 }
+*/
 load();
-if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
+// if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
 /* implement service worker if browser is PWA friendly 
 if (navigator.serviceWorker.controller) {
 	console.log('Active service worker found, no need to register')

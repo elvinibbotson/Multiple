@@ -18,7 +18,7 @@ var list=[];
 var currentDialog=null;
 var view='list';
 var canvas=null;
-var syncDay;
+// var syncDay;
 var latest;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
 // solid session & authentication...
@@ -646,8 +646,8 @@ async function sync() {
 		message('no download - UPLOAD',false);
 		upload();
 	}
-	syncDay=new Date()/86400000;
-	window.localStorage.setItem('syncDay',syncDay);
+	// syncDay=new Date()/86400000;
+	// window.localStorage.setItem('syncDay',syncDay);
 	load(); // ensure working with latest dataset
 }
 async function upload() {
@@ -674,8 +674,8 @@ async function upload() {
     	console.log('data uploaded, status: '+response.status);
     	message(logs.length+' logs uploaded');
     	disconnect();
-    	syncDay=new Date()/86400000;
-		window.localStorage.setItem('syncDay',syncDay);
+    	// syncDay=new Date()/86400000;
+		// window.localStorage.setItem('syncDay',syncDay);
 	}
 	catch(error) {console.error(error.message);alert(error.message);}
 }
@@ -730,13 +730,15 @@ if(!latest) {
 	window.localStorage.setItem('latest',latest);
 }
 */
-syncDay=window.localStorage.getItem('syncDay');
+// syncDay=window.localStorage.getItem('syncDay');
+/*
 if(!syncDay) {
 	syncDay=new Date(0)/86400000; // default to 1970
 	window.localStorage.setItem('syncDay',syncDay);
 }
+*/
 load();
-if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
+// if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
 /* SERVICE WORKER
 if(navigator.serviceWorker.controller) {
 	console.log('Active service worker found, no need to register')

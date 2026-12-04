@@ -17,7 +17,7 @@ var lang='English';
 var currentDialog;
 var finds=[]; // NEW: list of words matching find term
 var findIndex=null;
-var syncDay=null;
+// var syncDay=null;
 // solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
@@ -339,8 +339,8 @@ async function sync() {
 		message('no download - UPLOAD',false);
 		upload();
 	}
-	syncDay=new Date()/86400000;
-	window.localStorage.setItem('syncDay',syncDay);
+	// syncDay=new Date()/86400000;
+	// window.localStorage.setItem('syncDay',syncDay);
 	load(); // ensure working with latest dataset
 }
 async function upload() {
@@ -368,8 +368,8 @@ async function upload() {
     	}
     	console.log('data uploaded, status: '+response.status);
     	message(items.length+' items uploaded');
-    	syncDay=new Date()/86400000;
-		window.localStorage.setItem('syncDay',syncDay);
+    	// syncDay=new Date()/86400000;
+		// window.localStorage.setItem('syncDay',syncDay);
 		disconnect();
 	}
 	catch (error) {console.error(error.message);alert(error.message);}
