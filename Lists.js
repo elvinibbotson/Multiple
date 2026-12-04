@@ -436,19 +436,19 @@ function load() {
 	if(!data) {
 		latest=new Date(0);
 		message('NO DATA');
-		list={"path":null,"type":1};
+		list={"path":'',"type":1};
 		depth=0;
-		if(keyCode===null) getPIN(); // set PIN at first use
+		// if(keyCode===null) getPIN(); // set PIN at first use
 		return;
 	}
 	data=JSON.parse(data);
 	latest=data.timestamp;
 	if(!latest) latest=new Date(0);
-	if(!data.keyCode) getPIN(); // set PIN at first use
-	keyCode=cryptify(data.keyCode,'secret'); // saved key is encrypted
-	console.log('keyCode: '+keyCode);
+	// if(!data.keyCode) getPIN(); // set PIN at first use
+	// keyCode=cryptify(data.keyCode,'secret'); // saved key is encrypted
+	// console.log('keyCode: '+keyCode);
 	items=data.items;
-	console.log('latest: '+latest+'; keyCode: '+keyCode+'; '+items.length+' items');
+	console.log('latest: '+latest+'; '+items.length+' items');
 	list.path='';
 	for(var i in items) { // decrypt secure items
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
@@ -459,7 +459,8 @@ function save() {
 	for(var i in items) { // encrypt secure items
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 	}
-	var data={"timestamp":new Date(),"keyCode":cryptify(keyCode,'secret'),"items":items};
+	var data={"timestamp":new Date(),"items":items};
+	// var data={"timestamp":new Date(),"keyCode":cryptify(keyCode,'secret'),"items":items};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('ListsData',json);
 	console.log(items.length+' items saved');
@@ -597,6 +598,7 @@ function tapKey(n) {
     	else if(pin==id('keyCheck').value) { // set keyCode step 2 or unlock
         	console.log('keyCode: '+keyCode);
         	locked=false;
+        	window.localStorage.setItem('key',cryptify(keyCode,'secret'));
         	showDialog('keyDialog',false);
         	return true;
     	}
@@ -615,7 +617,8 @@ function cryptify(value,key) {
 		for (i=0;i<value.length;i++) {
 			k=key.charCodeAt(i%key.length);
 			v=value.charCodeAt(i);
-			result+=String.fromCharCode(k ^ v);
+			result+=String.fromCharCode(k^v);
+			// console.log('result at '+i+': '+result);
 		}
 		return result;
 	};
@@ -625,6 +628,11 @@ function message(text) {
 	showDialog('messageDialog',true);
 }
 // START-UP CODE
+keyCode=window.localStorage.getItem('key');
+console.log('key: '+keyCode);
+if(!keyCode) getPIN();
+else keyCode=cryptify(keyCode,'secret');
+console.log('keyCode: '+keyCode);
 // syncDay=window.localStorage.getItem('syncDay');
 /*
 if(!syncDay) {
