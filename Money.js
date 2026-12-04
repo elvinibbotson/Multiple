@@ -706,6 +706,7 @@ function pp(p) { // convert pence to pounds.pence (2 decimals)
 	return amount;
 }
 function trim(text,len) { // trime text to len characters
+	if(scrW>350) len+=3;
 	if(text.length>len) text=text.substr(0,len-3)+"..";
 	return text;
 }
