@@ -70,7 +70,7 @@ li {
 .moduleButton {width: 100px; height: 100px; border-radius: 20px;}
 .text-button {
 	border: none;
-	margin: 10px;
+	margin: 5px;
 	padding: 5px;
 	font-size:1.2em;
 	font-weight: bold;
@@ -221,11 +221,27 @@ li {
 	background-color: black;
 }
 .dialog-buttons {
-  width: 80%;
-  padding: 10px;
+	width: 80%;
+	padding: 10px;
 	margin: 20px;
 }
+#syncPanel {
+	width: 100%;
+	height: 75px;
+	background: none;
+	z-index: 100;
+}
+#syncMessage {
+	position: absolute;
+	width: 60%;
+}
+#syncButtons {
+	position: absolute;
+	right: 0;
+}
 #buttonGroup {
+	position: absolute;
+	top: 200px;
 	display: grid;
 	place-content: center;
 	grid-template-columns: repeat(2, auto);

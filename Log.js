@@ -304,7 +304,7 @@ function save() {
 	// latest=new Date().toString();
 	// window.localStorage.setItem('latest',latest);
 }
-// SOLID CODE
+/* SOLID CODE
 function connect() {
 	message('CONNECT - logging in');
 	try {
@@ -381,6 +381,7 @@ async function disconnect() {
 	var response=await session.logout({logoutType: 'app'});
 	console.log('logout response: ${response.status}');
 }
+*/
 // DISPLAY MESSAGE
 function message(text,clear) {
 	console.log(text);

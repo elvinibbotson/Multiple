@@ -273,32 +273,7 @@ function save() {
 	window.localStorage.setItem('GoData',json);
 	console.log('data saved to GoData');
 }
-/* BACKUP
-function backup() {
-    console.log("EXPORT");
-    var fileName="GoData.json";
-    var data={
-        'words': words
-    };
-    var json=JSON.stringify(data);
-    console.log(words.length+" words to save");
-    var blob=new Blob([json],{type: "data:application/json"});
-    var a=document.createElement('a');
-    a.style.display='none';
-    var url=window.URL.createObjectURL(blob);
-    a.href=url;
-    a.download=fileName;
-    document.body.appendChild(a);
-    a.click();
-    alert(fileName+" saved to downloads folder");
-    today=Math.floor(new Date().getTime()/86400000);
-    window.localStorage.setItem('backupDay',today);
-    id('dataMessage').innerText='';
-    id('buttonRestore').disabled=false;
-    hide('dataDialog');
-}
-*/
-// SOLID CODE
+/* SOLID CODE
 function connect() {
 	console.log('CONNECT - logging in');
 	try {
@@ -378,6 +353,7 @@ async function disconnect() {
 	var response=await session.logout({logoutType: 'app'});
 	console.log('logout response: ${response.status}');
 }
+*/
 // DISPLAY MESSAGE
 function message(text) {
 	id('message').innerText=text;

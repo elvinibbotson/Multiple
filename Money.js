@@ -605,7 +605,7 @@ function save() {
 	window.localStorage.setItem('MoneyData',json);
 	console.log(logs.length+' logs saved');
 }
-// SOLID CODE
+/* SOLID CODE
 function connect() {
 	message('CONNECT - logging in');
 	try {
@@ -686,6 +686,7 @@ async function disconnect() {
 	var response=await session.logout({logoutType: 'app'});
 	console.log('logout response: ${response.status}');
 }
+*/
 // DISPLAY MESSAGE
 function message(text,clear) {
 	console.log(text);

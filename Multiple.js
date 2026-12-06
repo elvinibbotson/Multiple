@@ -2,17 +2,25 @@
 // GLOBAL VARIABLES	
 var lastSync;
 var apps=[];
-var data;
 // solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
-
 // LAUNCH APP MODULE
 function launch(module) {
+	console.log('launch '+module);
 	window.location.href=module+'.html';
 }
+// CLOSE SYNC DIALOG
+id('doneButton').addEventListener('click',function() {
+	window.localStorage.setItem('lastSync',new Date());
+	id('syncPanel').style.display='none';
+	return;
+})
 // TAP SYNC
-id('syncButton').addEventListener('click',function() {
+id('syncButton').addEventListener('click',sync);
+// sync
+function sync() {
+	var data;
 	console.log('sync...');
 	// get last sync date
 	lastSync=window.localStorage.getItem('lastSync');
@@ -33,15 +41,18 @@ id('syncButton').addEventListener('click',function() {
 	for(i=0;i<6;i++) {
 		console.log('get timestamp for '+apps[i].name);
 		data=window.localStorage.getItem(apps[i].name);
-		if(!data) continue;
-		data=JSON.parse(data);
+		if(!data) {
+			apps[i].timestamp=new Date(0);
+			continue;
+		}
+		else data=JSON.parse(data);
 		apps[i].timestamp=data.timestamp;
 		console.log('timestamp for '+apps[i].name+': '+apps[i].timestamp);
+		if(apps[i].timestamp>lastSync) upload(apps[i].name,data);
 	}
 	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	getLastMods();
-});
-
+}
 // SOLID CODE
 function login() {
 	console.log('SYNC - logging in');
@@ -54,15 +65,13 @@ function login() {
 	}
 	catch(error) {console.error(error.message);}
 }
-	
 auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
 	if(session.info.isLoggedIn) {
 		console.log('logged in as '+session.info.webId);
 		message('LOGGED IN');
-    	// getLastMods();
+		// sync();
 	}
 });
-
 async function getLastMods() {
 	var response;
 	for(var i=0;i<6;i++) {
@@ -71,53 +80,38 @@ async function getLastMods() {
 		if(response.ok) {
 			apps[i].lastMod=response.headers.get('Last-Modified');
 			console.log(apps[i].name+' last modified: '+apps[i].lastMod);
+			if(apps[i].lastMod>lastSync) download(apps[i].name);
+			else if(apps[i].timestamp>lastSync) upload(apps[i].name);
 		}
 	}
 }
-
-
-/*
-async function sync() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-	// latest=window.localStorage.getItem('latest');
-	console.log('latest is '+latest);
-	message('SYNC - DOWNLOAD?',true);
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/LogData.json',
-	{ // ONLY RESTORE DATA FROM POD IF NEWER THAN CURRENT LOCAL DATA
-		method: 'GET',
-		headers: {'If-Modified-Since':latest}
-	});
+async function download(name) {
+	console.log('download '+name);
+	var data;
+	var json={};
+	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+name+'.json',{method: 'GET',});
 	console.log('response: '+response.ok);
 	if(response.ok) {
-		body=await response.json();
-		console.log('response - last modified: '+response.lastModified);
-		logs=body.logs;
-		save();
-		message(logs.length+' logs downloaded',false);
-		disconnect();
+		data=await response.json();
+		json.timestamp=new Date();
+		if(name=='ListsData') json.items=data.items;
+		else json.logs=data.logs;
+		if(name=='ChargeData') json.charges=data.charges;
+		window.localStorage.setItem(name,JSON.stringify(json));
+		message(name+' downloaded');
+		// disconnect();
 	}
-	else { // local data is newer - upload to pod
-		message('|no download - UPLOAD',false);
-		upload();
-	}
-	// syncDay=new Date()/86400000;
-	// window.localStorage.setItem('syncDay',syncDay);
-	load(); // ensure working with latest dataset
 }
-async function upload() {
-  	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-  	console.log("UPLOAD",false);
-	var fileName="drive/LogData.json";
-	console.log(logs.length+" logs - upload");
-	if(logs.length<1) { // NEW
-		message('NO DATA');
-		disconnect();
-		return;
-	}
-	var data={'logs': logs};
-	var json=JSON.stringify(data);
+async function upload(name,json) {
+	console.log('upload '+name,false);
+	var fileName="drive/"+name+".json";
+	var data={};
+	if(name=='ListsData') data.items=json.items;
+	else data.logs=json.logs;
+	if(name=='ChargeData') data.charges=json.charges;
+	json=JSON.stringify(data);
 	try {
-		response=await session.fetch('https://elvinibbotson.privatedatapod.com/'+fileName,{
+		response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive'+name+'.json',{
 			method:'PUT',
 			headers:{'Content-Type':'application/json'},
 			body:json
@@ -126,23 +120,14 @@ async function upload() {
     		throw new Error(`Response status: ${response.status}`);
     	}
     	console.log('data saved, status: '+response.status);
-    	message(logs.length+' logs uploaded');
-    	// syncDay=new Date()/86400000;
-		// window.localStorage.setItem('syncDay',syncDay);
-		disconnect();
+    	message(name+' uploaded');
 	}
 	catch(error) {console.error(error.message);alert(error.message);}
 }
-async function disconnect() {
-	var response=await session.logout({logoutType: 'app'});
-	console.log('logout response: ${response.status}');
-}
-*/
 // UTILITIES
-function message(text,clear) {
-	console.log(text);
-	if(clear) id('syncMessage').innerText=text;
-	else id('syncMessage').innerText+='\n'+text;
+function message(text) {
+	// console.log(text);
+	id('syncMessage').innerText=text;
 }
 function id(el) {
 	// console.log("return element whose id is "+el);
@@ -151,7 +136,9 @@ function id(el) {
 // START-UP CODE
 id('buttonGroup').style.width=window.screen.width+'px';
 id('buttonGroup').style.height=window.screen.width+'px';
-id('syncDialog').style.display='block';
+
+id('syncPanel').style.top=((window.screen.height-320)/2)+'px';
+id('syncPanel').style.display='block';
 console.log('go...');
 
 // SERVICE WORKER

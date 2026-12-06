@@ -12,9 +12,12 @@
     <meta name="application-name" content="Multiple">
 </head>
 <body>
-	<div id='syncDialog' class='dialog'>
-		<span id='syncMessage'></span>
-		<button id='syncButton' class='text-button'>SYNC</button>
+	<div id='syncPanel'>
+		<div id='syncMessage'></div>
+		<div id='syncButtons'>
+			<button id='syncButton' class='text-button'>SYNC</button>
+			<button id='doneButton' class='text-button'>DONE</button>
+		</div>
 	</div>
 	<div id='buttonGroup'>
 		<img class='moduleButton' src='Money.png' onclick='launch("Money")'/>
@@ -27,71 +30,6 @@
 		<img class='moduleButton' src='Go.png' onclick='launch("Go")'/>
 		<img class='moduleButton' src='Map.png' onclick='launch("Map")'/>
 	</div>
-	<!--script>
-		document.getElementById('syncButton').addEventListener('click',sync);
-		document.getElementById('buttonGroup').style.width=window.screen.width+'px';
-		document.getElementById('buttonGroup').style.height=window.screen.width+'px';
-		// SYNC
-		var apps=[];
-		for(var i=0;i<6;i++) apps[i]={};
-		document.getElementById('syncDialog').style.display='block';
-		apps[0].name='MoneyData.json';
-		apps[1].name='ListData.json';
-		apps[2].name='LogData.json';
-		apps[3].name='EnergyData.json';
-		apps[4].name='ChargeData.json';
-		apps[5].name='GoData.json';
-		const auth=solidClientAuthentication;
-		const session=auth.getDefaultSession();
-		function sync() {
-			console.log('SYNC - logging in');
-			try {
-				auth.login({
-    				oidcIssuer:"https://privatedatapod.com",
-    				redirectUrl:window.location.href,
-    				clientName:"Multiple"
-    			});
-			}
-			catch(error) {console.error(error.message);}
-		}
-		auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
-			if(session.info.isLoggedIn) {
-				console.log('logged in as '+session.info.webId);
-				message('LOGGED IN');
-    			getTimestamps();
-			}
-		});
-		async function getTimestamps() {
-			for(var i=0;i<6;i++) {
-				var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+apps[i].name, {method: 'GET'});
-				console.log('response: '+response.ok);
-				if(response.ok) {
-					apps[i].timestamp=response.headers.get('Last-Modified');
-					console.log(apps[i].name+' timestamp: '+apps[i].timestamp);
-				}
-			}
-		}
-		// DISPLAY MESSAGE
-		function message(text) {
-			document.getElementById('syncMessage').innerText=text;
-		}
-		// LAUNCH APP MODULE
-		function launch(module) {
-			window.location.href=module+'.html';
-		}
-		// SERVICE WORKER
-		if (navigator.serviceWorker.controller) {
-			console.log('Active service worker found, no need to register')
-		}
-		else
-		{ // Register the ServiceWorker
-			navigator.serviceWorker.register('sw.js', {
-				scope: '/Multiple/'
-			}).then(function(reg) {
-				console.log('Service worker has been registered for scope:'+ reg.scope);
-			});
-		}
-	</script-->
 	<script src="Multiple.js" async></script>
 </body>
 </html>

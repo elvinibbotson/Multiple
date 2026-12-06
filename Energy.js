@@ -413,7 +413,7 @@ function save() {
 	latest=new Date().toString();
 	window.localStorage.setItem('latest',latest);
 }
-// SOLID CODE
+/* SOLID CODE
 function connect() {
 	console.log('CONNECT - logging in');
 	try {
@@ -491,6 +491,7 @@ async function disconnect() {
 	var response=await session.logout({logoutType: 'app'});
 	console.log('logout response: ${response.status}');
 }
+*/
 // DISPLAY MESSAGE
 function message(text) {
 	id('message').innerText=text;
@@ -511,16 +512,6 @@ id("background").width=scr.w;
 id("background").height=scr.h;
 canvas=id('canvas').getContext('2d');
 background=id('background').getContext('2d');
-/*
-latest=window.localStorage.getItem('latest');
-console.log('latest change: '+latest);
-syncDay=window.localStorage.getItem('syncDay');
-console.log('latest sync: '+syncDay);
-if(!syncDay) {
-	syncDay=new Date(0)/86400000; // default to 1970
-	window.localStorage.setItem('syncDay',syncDay);
-}
-*/
 load();
 // if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
 /* implement service worker if browser is PWA friendly 

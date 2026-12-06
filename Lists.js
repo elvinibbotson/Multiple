@@ -468,7 +468,7 @@ function save() {
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 	}
 }
-// SOLID CODE
+/* SOLID CODE
 function connect() {
 	console.log('CONNECT - logging in');
 	try {
@@ -546,6 +546,7 @@ async function disconnect() {
 	var response=await session.logout({logoutType: 'app'});
 	console.log('logout response: ${response.status}');
 }
+*/
 // GET PIN
 function getPIN() {
 	showDialog('keyDialog',true);
