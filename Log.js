@@ -50,8 +50,7 @@ id('main').addEventListener('touchend', function(event) {
     	window.location.href='index.html';
     }
 })
-// TAP SYNC ICON
-id('buttonSync').addEventListener('click',connect);
+// FIND
 id('buttonFind').addEventListener('click', function() { // show the search dialog
 	toggleDialog('findDialog',true);
 	id('findTagChooser').selectedIndex=-1;
@@ -347,8 +346,6 @@ async function sync() {
 		message('|no download - UPLOAD',false);
 		upload();
 	}
-	// syncDay=new Date()/86400000;
-	// window.localStorage.setItem('syncDay',syncDay);
 	load(); // ensure working with latest dataset
 }
 async function upload() {
@@ -392,20 +389,7 @@ function message(text,clear) {
 	toggleDialog('messageDialog',true);
 }
 // START-UP CODE
-// latest=window.localStorage.getItem('latest');
-/* if(!latest) {
-	latest=new Date(0).toString(); // default to 1970
-	window.localStorage.setItem('latest',latest);
-}
-console.log('latest change: '+latest);
-syncDay=window.localStorage.getItem('syncDay');
-if(!syncDay) {
-	syncDay=new Date(0)/86400000; // default to 1970
-	window.localStorage.setItem('syncDay',syncDay);
-}
-*/
 load();
-// if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
 /* implement service worker if browser is PWA friendly 
 if (navigator.serviceWorker.controller) {
 	console.log('Active service worker found, no need to register')
