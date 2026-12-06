@@ -233,10 +233,11 @@ li {
 }
 #syncMessage {
 	position: absolute;
-	width: 60%;
+	width: 66%;
 }
 #syncButtons {
 	position: absolute;
+	width: 33%;
 	right: 0;
 }
 #buttonGroup {
