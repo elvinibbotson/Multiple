@@ -138,6 +138,15 @@ if(!lastSync) {
 	window.localStorage.setItem('lastSync',lastSync);
 }
 console.log('last sync: '+lastSync);
+console.log('now: '+new Date());
+var minutes=new Date().getMinutes()-new Date(lastSync).getMinutes();
+var text;
+console.log(minutes+' minutes ago');
+if(minutes<1) text='just now';
+else if(minutes<180) text=minutes+' minutes ago';
+else if(minutes<2880) text=Math.floor(minutes/60)+' hours ago';
+else text=Math.floor(minutes/1440)+' days ago';
+message('last sync '+text);
 console.log('go...');
 // SERVICE WORKER
 if(navigator.serviceWorker.controller) {
