@@ -17,15 +17,15 @@ var currentDialog=null;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
 // var syncDay; // last sync
 var latest; // time/date of latest change
-// solid session & authentication...
+/* solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
-/* TAP HEADER
+ TAP HEADER
 id('headerTitle').addEventListener('click',function() {
 	window.location.href='index.html';
 })
-*/
-// TAP HEADER
+
+/* TAP HEADER
 id('heading').addEventListener('click',function() {
 	toggleDialog('syncDialog',true);
 })
@@ -34,6 +34,7 @@ id('buttonSync').addEventListener('click',function() {
 	toggleDialog('syncDialog',false);
 	connect();
 });
+*/
 // DRAG TO EXIT
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");

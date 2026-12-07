@@ -20,7 +20,7 @@ var latest;
 var keyCode=null;
 var locked=true;
 var secure=false;
-// solid session & authentication...
+/* solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
 // TAP HEADER
@@ -44,6 +44,7 @@ id('buttonSync').addEventListener('click',function() {
 	showDialog('syncDialog',false);
 	connect();
 });
+*/
 // DRAG TO CHANGE DEPTH
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -441,13 +442,14 @@ function load() {
 		// if(keyCode===null) getPIN(); // set PIN at first use
 		return;
 	}
+	
+	items=JSON.parse(data);
+	/*
 	data=JSON.parse(data);
 	latest=data.timestamp;
 	if(!latest) latest=new Date(0);
-	// if(!data.keyCode) getPIN(); // set PIN at first use
-	// keyCode=cryptify(data.keyCode,'secret'); // saved key is encrypted
-	// console.log('keyCode: '+keyCode);
 	items=data.items;
+	*/
 	console.log('latest: '+latest+'; '+items.length+' items');
 	list.path='';
 	for(var i in items) { // decrypt secure items

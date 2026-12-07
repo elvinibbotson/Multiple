@@ -27,9 +27,10 @@ var intervalY=0;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
 // var syncDay; // latest sync
 var latest; // latest change
-// solid session & authentication...
+/* solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
+*/
 // DRAG TO GO BACK
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -79,7 +80,7 @@ id('main').addEventListener('touchend', function(event) {
     	}
     }
 })
-// TAP HEADER
+/* TAP HEADER
 id('heading').addEventListener('click',function() {
 	toggleDialog('syncDialog',true);
 })
@@ -88,6 +89,7 @@ id('buttonSync').addEventListener('click',function() {
 	toggleDialog('syncDialog',false);
 	connect();
 });
+*/
 // NEW BUTTON
 id('buttonNew').addEventListener('click', function() { // show the log dialog
 	console.log("show add log dialog with today's date and delete button disabled");

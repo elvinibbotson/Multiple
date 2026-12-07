@@ -19,7 +19,7 @@ var months="JanFebMarAprMayJunJulAugSepOctNovDec";
 // var syncDay; // latest sync
 var latest; // latest change
 var capacity=48; // usable battery capacity (kWh) for Peugeot e-208
-// solid session & authentication...
+/* solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
 // TAP HEADER
@@ -31,6 +31,7 @@ id('buttonSync').addEventListener('click',function() {
 	toggleDialog('syncDialog',false);
 	connect();
 });
+*/
 // SWIPE RIGHT TO EXIT
 id('main').addEventListener('touchstart', function(event) {
     dragStart.x=event.changedTouches[0].clientX;

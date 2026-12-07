@@ -21,10 +21,10 @@ var canvas=null;
 // var syncDay;
 var latest;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-// solid session & authentication...
+/* solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
-// TAP HEADER
+ TAP HEADER
 id('heading').addEventListener('click',function() {
 	if(!account) toggleDialog('syncDialog',true);
 })
@@ -33,6 +33,7 @@ id('buttonSync').addEventListener('click',function() {
 	toggleDialog('syncDialog',false);
 	connect();
 });
+*/
 // DRAG LEFT/RIGHT ACTIONS
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -82,7 +83,7 @@ id('main').addEventListener('touchend', function(event) {
     	}
     }
 })
-id('buttonSync').addEventListener('click',connect);
+// id('buttonSync').addEventListener('click',connect);
 // NEW BUTTON: create new account or transaction
 id('buttonNew').addEventListener('click',function() {
 	console.log("new");
@@ -357,7 +358,7 @@ function listAccounts() {
 		console.log('save totals... '+totals);
 	}
 	id('headerTitle').innerHTML=html;
-	id('buttonSync').style.display='block';
+	// id('buttonSync').style.display='block';
 	id('listPanel').scrollIntoView();
 }
 // OPEN ACCOUNT
@@ -448,7 +449,7 @@ function listTransactions() {
 	if(balance<0) html+="-";
 	html+=pp(balance)+"</span>";
 	id('headerTitle').innerHTML=html;
-	id('buttonSync').style.display='none';
+	// id('buttonSync').style.display='none';
 	id('listPanel').scrollIntoView();
 }
 // DRAW ACCOUNT GRAPH
