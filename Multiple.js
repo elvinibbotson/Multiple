@@ -10,27 +10,20 @@ function launch(module) {
 	console.log('launch '+module);
 	window.location.href=module+'.html';
 }
-// CLOSE SYNC DIALOG
+/* CLOSE SYNC DIALOG
 id('doneButton').addEventListener('click',function() {
 	window.localStorage.setItem('lastSync',new Date());
 	id('syncPanel').style.display='none';
 	return;
 })
+*/
 // TAP SYNC
 id('syncButton').addEventListener('click',sync);
 // sync
 function sync() {
 	var data;
 	console.log('sync...');
-	// get last sync date
-	lastSync=window.localStorage.getItem('lastSync');
-	if(!lastSync) {
-		lastSync=new Date(0).toString(); // default to 1970
-		window.localStorage.setItem('lastSync',lastSync);
-	}
-	console.log('last sync: '+lastSync);
-	// initialise apps[]
-	for(var i=0;i<6;i++) apps[i]={};
+	for(var i=0;i<6;i++) apps[i]={}; // initialise apps[]
 	apps[0].name='MoneyData';
 	apps[1].name='ListsData';
 	apps[2].name='LogData';
@@ -84,6 +77,7 @@ async function getLastMods() {
 			else if(apps[i].timestamp>lastSync) upload(apps[i].name);
 		}
 	}
+	window.localStorage.setItem('lastSync',new Date());
 }
 async function download(name) {
 	console.log('download '+name);
@@ -136,11 +130,15 @@ function id(el) {
 // START-UP CODE
 id('buttonGroup').style.width=window.screen.width+'px';
 id('buttonGroup').style.height=window.screen.width+'px';
-
 id('syncPanel').style.top=((window.screen.height-320)/2)+'px';
 id('syncPanel').style.display='block';
+lastSync=window.localStorage.getItem('lastSync');
+if(!lastSync) {
+	lastSync=new Date(0).toString(); // default to 1970
+	window.localStorage.setItem('lastSync',lastSync);
+}
+console.log('last sync: '+lastSync);
 console.log('go...');
-
 // SERVICE WORKER
 if(navigator.serviceWorker.controller) {
 	console.log('Active service worker found, no need to register')
