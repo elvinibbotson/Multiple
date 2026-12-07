@@ -10,18 +10,12 @@ function launch(module) {
 	console.log('launch '+module);
 	window.location.href=module+'.html';
 }
-/* CLOSE SYNC DIALOG
-id('doneButton').addEventListener('click',function() {
-	window.localStorage.setItem('lastSync',new Date());
-	id('syncPanel').style.display='none';
-	return;
-})
-*/
 // TAP SYNC
 id('syncButton').addEventListener('click',sync);
 // sync
 function sync() {
 	var data;
+	var timestamp;
 	console.log('sync...');
 	for(var i=0;i<6;i++) apps[i]={}; // initialise apps[]
 	apps[0].name='MoneyData';
@@ -35,12 +29,15 @@ function sync() {
 		console.log('get timestamp for '+apps[i].name);
 		data=window.localStorage.getItem(apps[i].name);
 		if(!data) {
-			apps[i].timestamp=new Date(0);
+			timestamp=new Date(0).getMinutes();
 			continue;
 		}
 		else data=JSON.parse(data);
-		apps[i].timestamp=data.timestamp;
-		console.log('timestamp for '+apps[i].name+': '+apps[i].timestamp);
+		timestamp=data.timestamp;
+		console.log('timestamp: '+timestamp);
+		if(timestamp==NaN) timestamp=new Date(timestamp).getMinutes();
+		console.log('ie. '+timestamp+' minutes');
+		apps[i].timestamp=timestamp;
 		if(apps[i].timestamp>lastSync) upload(apps[i].name,data);
 	}
 	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
@@ -67,17 +64,21 @@ auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
 });
 async function getLastMods() {
 	var response;
+	var lastMod;
 	for(var i=0;i<6;i++) {
 		response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+apps[i].name+'.json', {method: 'GET'});
 		console.log('response: '+response.ok);
 		if(response.ok) {
-			apps[i].lastMod=response.headers.get('Last-Modified');
-			console.log(apps[i].name+' last modified: '+apps[i].lastMod);
-			if(apps[i].lastMod>lastSync) download(apps[i].name);
-			else if(apps[i].timestamp>lastSync) upload(apps[i].name);
+			lastMod=response.headers.get('Last-Modified');
+			console.log(apps[i].name+' last modified: '+lastMod);
+			lastMod=new Date(lastMod).getMinutes();
+			console.log('ie. '+lastMod+' minutes');
+			apps[i].lastMod=lastMod;			
+			if(lastMod>lastSync) download(apps[i].name);
+			// else if(apps[i].timestamp>lastSync) upload(apps[i].name);
 		}
 	}
-	window.localStorage.setItem('lastSync',new Date());
+	window.localStorage.setItem('lastSync',new Date().getMinutes());
 }
 async function download(name) {
 	console.log('download '+name);
@@ -133,13 +134,19 @@ id('buttonGroup').style.height=window.screen.width+'px';
 id('syncPanel').style.top=((window.screen.height-320)/2)+'px';
 id('syncPanel').style.display='block';
 lastSync=window.localStorage.getItem('lastSync');
+console.log('lastSync: '+lastSync);
+lastSync=new Date(lastSync).getMinutes();
+console.log('ie. '+lastSync+' minutes');
 if(!lastSync) {
-	lastSync=new Date(0).toString(); // default to 1970
+	lastSync=new Date(0).getMinutes(); // default to 1970
 	window.localStorage.setItem('lastSync',lastSync);
 }
-console.log('last sync: '+lastSync);
-console.log('now: '+new Date());
-var minutes=new Date().getMinutes()-new Date(lastSync).getMinutes();
+window.localStorage.setItem('lastSync',lastSync);
+// else if(lastSync==NaN) lastSync=new Date(lastSync).getMinutes();
+// console.log('last sync: '+lastSync+' minutes');
+var minutes=new Date().getMinutes();
+console.log('now: '+minutes+' minutes');
+minutes-=lastSync;
 var text;
 console.log(minutes+' minutes ago');
 if(minutes<1) text='just now';
