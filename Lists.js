@@ -442,14 +442,10 @@ function load() {
 		// if(keyCode===null) getPIN(); // set PIN at first use
 		return;
 	}
-	
-	items=JSON.parse(data);
-	/*
 	data=JSON.parse(data);
 	latest=data.timestamp;
 	if(!latest) latest=new Date(0);
 	items=data.items;
-	*/
 	console.log('latest: '+latest+'; '+items.length+' items');
 	list.path='';
 	for(var i in items) { // decrypt secure items
