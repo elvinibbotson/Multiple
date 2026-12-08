@@ -1,7 +1,7 @@
 'use strict';
 // GLOBAL VARIABLES	
 var lastSync;
-var apps=[];
+var names=['MoneyData','ListsData','LogData','EnergyData','ChargeData','GoData'];
 // solid session & authentication...
 const auth=solidClientAuthentication;
 const session=auth.getDefaultSession();
@@ -10,37 +10,28 @@ function launch(module) {
 	console.log('launch '+module);
 	window.location.href=module+'.html';
 }
-// TAP SYNC
+// SYNC
 id('syncButton').addEventListener('click',sync);
-// sync
 function sync() {
 	var data;
 	var timestamp;
 	console.log('sync...');
-	for(var i=0;i<6;i++) apps[i]={}; // initialise apps[]
-	apps[0].name='MoneyData';
-	apps[1].name='ListsData';
-	apps[2].name='LogData';
-	apps[3].name='EnergyData';
-	apps[4].name='ChargeData';
-	apps[5].name='GoData';
-	// get timestamps for latest changes to app data
-	for(i=0;i<6;i++) {
-		console.log('get timestamp for '+apps[i].name);
-		data=window.localStorage.getItem(apps[i].name);
+	for(var i=0;i<6;i++) { // get timestamps for latest changes to data
+		data=window.localStorage.getItem(names[i]);
 		if(!data) {
-			timestamp=new Date(0).getMinutes();
+			console.log('no data for '+names[i]);
+			download(names[i]);
 			continue;
 		}
 		else data=JSON.parse(data);
 		timestamp=data.timestamp;
-		console.log('timestamp: '+timestamp);
-		if(timestamp==NaN) timestamp=new Date(timestamp).getMinutes();
+		// TEMPORARY
+		if(isNaN(timestamp)) timestamp=minutes(timestamp);  // deal with old data
 		console.log('ie. '+timestamp+' minutes');
-		apps[i].timestamp=timestamp;
-		if(apps[i].timestamp>lastSync) upload(apps[i].name,data);
+		//
+		console.log(names[i]+' timestamp: '+timestamp);
+		if(timestamp>lastSync) upload(names[i],data);
 	}
-	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	getLastMods();
 }
 // SOLID CODE
@@ -63,24 +54,24 @@ auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
 	}
 });
 async function getLastMods() {
+	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	var response;
 	var lastMod;
 	for(var i=0;i<6;i++) {
-		response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+apps[i].name+'.json', {method: 'GET'});
+		response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[i]+'.json', {method: 'GET'});
 		console.log('response: '+response.ok);
 		if(response.ok) {
 			lastMod=response.headers.get('Last-Modified');
-			console.log(apps[i].name+' last modified: '+lastMod);
-			lastMod=new Date(lastMod).getMinutes();
-			console.log('ie. '+lastMod+' minutes');
-			apps[i].lastMod=lastMod;			
-			if(lastMod>lastSync) download(apps[i].name);
-			// else if(apps[i].timestamp>lastSync) upload(apps[i].name);
+			lastMod=minutes(lastMod);
+			console.log(names[i]+' last modified: '+lastMod);
+			if(lastMod>lastSync) download(names[i]);
 		}
+		else(console.log('no response for '+names[i]));
 	}
-	window.localStorage.setItem('lastSync',new Date().getMinutes());
+	window.localStorage.setItem('lastSync',Math.round(Date.now()/60000));
 }
 async function download(name) {
+	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	console.log('download '+name);
 	var data;
 	var json={};
@@ -88,23 +79,27 @@ async function download(name) {
 	console.log('response: '+response.ok);
 	if(response.ok) {
 		data=await response.json();
-		json.timestamp=new Date();
+		json.timestamp=new Date().getTime()/60000; // minutes since 1970
 		if(name=='ListsData') json.items=data.items;
+		else if(name=='GoData') json.words=data.words;
 		else json.logs=data.logs;
 		if(name=='ChargeData') json.charges=data.charges;
 		window.localStorage.setItem(name,JSON.stringify(json));
 		message(name+' downloaded');
-		// disconnect();
 	}
 }
 async function upload(name,json) {
-	console.log('upload '+name,false);
+	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
+	var response;
+	console.log('upload '+name);
 	var fileName="drive/"+name+".json";
 	var data={};
 	if(name=='ListsData') data.items=json.items;
+	else if(name=='GoData') data.words=json.words;
 	else data.logs=json.logs;
 	if(name=='ChargeData') data.charges=json.charges;
 	json=JSON.stringify(data);
+	console.log('upload... '+json);
 	try {
 		response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive'+name+'.json',{
 			method:'PUT',
@@ -114,19 +109,22 @@ async function upload(name,json) {
 		if(!response.ok) {
     		throw new Error(`Response status: ${response.status}`);
     	}
-    	console.log('data saved, status: '+response.status);
+    	// console.log('data saved, status: '+response.status);
     	message(name+' uploaded');
 	}
-	catch(error) {console.error(error.message);alert(error.message);}
+	catch(error) {console.error(error.message);}
 }
 // UTILITIES
+function id(el) {
+	// console.log("return element whose id is "+el);
+	return document.getElementById(el);
+}
 function message(text) {
 	// console.log(text);
 	id('syncMessage').innerText=text;
 }
-function id(el) {
-	// console.log("return element whose id is "+el);
-	return document.getElementById(el);
+function minutes(date) {
+	return Math.floor(new Date(date).getTime()/60000);
 }
 // START-UP CODE
 id('buttonGroup').style.width=window.screen.width+'px';
@@ -134,25 +132,23 @@ id('buttonGroup').style.height=window.screen.width+'px';
 id('syncPanel').style.top=((window.screen.height-320)/2)+'px';
 id('syncPanel').style.display='block';
 lastSync=window.localStorage.getItem('lastSync');
-console.log('lastSync: '+lastSync);
-lastSync=new Date(lastSync).getMinutes();
-console.log('ie. '+lastSync+' minutes');
+// console.log('lastSync: '+lastSync);
 if(!lastSync) {
-	lastSync=new Date(0).getMinutes(); // default to 1970
+	lastSync=0; // default to 1970
 	window.localStorage.setItem('lastSync',lastSync);
 }
-window.localStorage.setItem('lastSync',lastSync);
-// else if(lastSync==NaN) lastSync=new Date(lastSync).getMinutes();
-// console.log('last sync: '+lastSync+' minutes');
-var minutes=new Date().getMinutes();
-console.log('now: '+minutes+' minutes');
-minutes-=lastSync;
+// TEMPORARY
+if(isNaN(lastSync)) lastSync=minutes(lastSync); // DEAL WITH OLDER CODE
+else lastSync=Math.floor(lastSync);
+//
+console.log('lastSync: '+lastSync+' (minutes)');
+var interval=Math.floor(Date.now()/60000-lastSync);
 var text;
-console.log(minutes+' minutes ago');
-if(minutes<1) text='just now';
-else if(minutes<180) text=minutes+' minutes ago';
-else if(minutes<2880) text=Math.floor(minutes/60)+' hours ago';
-else text=Math.floor(minutes/1440)+' days ago';
+console.log(interval+' minutes ago');
+if(interval<3) text='just now'; // sync within last 3 minutes...
+else if(interval<180) text=interval+' minutes ago'; // ...3 hours...
+else if(interval<2880) text=Math.floor(interval/60)+' hours ago'; // ...or last 2 days
+else text=Math.floor(interval/1440)+' days ago';
 message('last sync '+text);
 console.log('go...');
 // SERVICE WORKER
