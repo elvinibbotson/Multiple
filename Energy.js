@@ -11,7 +11,6 @@ function pad(n) {
 'use strict';
 // GLOBAL VARIABLES
 var scr={}; // screen size .w & .h and cursor coordinates .x & .y
-// var db=null;
 var logs=[];
 var log=null;
 var logIndex=null;
@@ -25,12 +24,7 @@ var canvasL=0;
 var intervalX=0;
 var intervalY=0;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-// var syncDay; // latest sync
 var latest; // latest change
-/* solid session & authentication...
-const auth=solidClientAuthentication;
-const session=auth.getDefaultSession();
-*/
 // DRAG TO GO BACK
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -80,16 +74,6 @@ id('main').addEventListener('touchend', function(event) {
     	}
     }
 })
-/* TAP HEADER
-id('heading').addEventListener('click',function() {
-	toggleDialog('syncDialog',true);
-})
-// TAP SYNC
-id('buttonSync').addEventListener('click',function() {
-	toggleDialog('syncDialog',false);
-	connect();
-});
-*/
 // NEW BUTTON
 id('buttonNew').addEventListener('click', function() { // show the log dialog
 	console.log("show add log dialog with today's date and delete button disabled");
@@ -181,12 +165,20 @@ function openLog() {
 	id('logYield').value=log.yield;
 	id('logCons').value=log.cons;
 	id('buttonDeleteLog').style.display='block';
-	// id('buttonDeleteLog').disabled=false;
-	// id('buttonDeleteLog').style.color='red';
 	id('buttonAddLog').style.display='none';
-	// id('buttonAddLog').disabled=true;
-	id('buttonSaveLog').style.display='block';
-	// id('buttonSaveLog').disabled=false;
+	id('buttonSaveLog').style.display='none';
+}
+// EDIT LOG CONTENT
+id('logDate').addEventListener('input',setSave);
+id('logGrid').addEventListener('input',setSave);
+id('logPVa').addEventListener('input',setSave);
+id('logPVb').addEventListener('input',setSave);
+id('logYield').addEventListener('input',setSave);
+id('logCons').addEventListener('input',setSave);
+// ALLOW SAVING OF UPDATED TRANSACTION
+function setSave() {
+	console.log('log changed');
+	if(id('buttonAddLog').style.display!='block') id('buttonSaveLog').style.display='block';
 }
 // POPULATE LOGS LIST
 function populateList() {
@@ -415,85 +407,6 @@ function save() {
 	latest=new Date().toString();
 	window.localStorage.setItem('latest',latest);
 }
-/* SOLID CODE
-function connect() {
-	console.log('CONNECT - logging in');
-	try {
-		auth.login({
-    		oidcIssuer:"https://privatedatapod.com",
-    		redirectUrl:window.location.href,
-    		clientName:"Energy"
-    	});
-	}
-	catch(error) {console.error(error.message);}
-}
-auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
-	if(session.info.isLoggedIn) {
-		console.log('logged in as '+session.info.webId);
-		message('LOGGED IN',false);
-    	sync();
-	}
-});
-async function sync() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-	console.log('latest is '+latest);
-	message('SYNC - DOWNLOAD?',true);
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/EnergyData.json',
-	{ // ONLY RESTORE DATA FROM POD IF NEWER THAN CURRENT LOCAL DATA
-		method: 'GET',
-		headers: {'If-Modified-Since':latest}
-	});
-	console.log('response: '+response.ok);
-	if(response.ok) {
-		var body=await response.json();
-		console.log('response - last modified: '+response.lastModified);
-		logs=body.logs;
-		message(logs.length+' logs downloaded',false);
-		save();
-		disconnect();
-	}
-	else { // local data is newer - upload to pod
-		message('no download - UPLOAD',false);
-		upload();
-	}
-	// syncDay=new Date()/86400000;
-	// window.localStorage.setItem('syncDay',syncDay);
-	load(); // ensure working with latest dataset
-}
-async function upload() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-  	console.log("UPLOAD");
-	var fileName="drive/EnergyData.json";
-	console.log(logs.length+" logs - save");
-	if(logs.length<1) {
-		message('NO DATA');
-		disconnect();
-		return;
-	}
-	var data={'logs': logs};
-	var json=JSON.stringify(data);
-	try {
-		response=await session.fetch('https://elvinibbotson.privatedatapod.com/'+fileName,{
-			method:'PUT',
-			headers:{'Content-Type':'application/json'},
-			body:json
-		});
-		if(!response.ok) {
-    		throw new Error(`Response status: ${response.status}`);
-    	}
-    	console.log('data uploaded, status: '+response.status);
-    	message(logs.length+' logs uploaded');
-    	// syncDay=new Date()/86400000;
-		// window.localStorage.setItem('syncDay',syncDay);
-		disconnect();
-	}
-	catch (error) {console.error(error.message);alert(error.message);}
-}
-async function disconnect() {
-	var response=await session.logout({logoutType: 'app'});
-	console.log('logout response: ${response.status}');
-}
-*/
 // DISPLAY MESSAGE
 function message(text) {
 	id('message').innerText=text;

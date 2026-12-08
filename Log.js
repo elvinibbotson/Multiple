@@ -15,26 +15,7 @@ var tags=[];
 var findTag=null;
 var currentDialog=null;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-// var syncDay; // last sync
 var latest; // time/date of latest change
-/* solid session & authentication...
-const auth=solidClientAuthentication;
-const session=auth.getDefaultSession();
- TAP HEADER
-id('headerTitle').addEventListener('click',function() {
-	window.location.href='index.html';
-})
-
-/* TAP HEADER
-id('heading').addEventListener('click',function() {
-	toggleDialog('syncDialog',true);
-})
-// TAP SYNC
-id('buttonSync').addEventListener('click',function() {
-	toggleDialog('syncDialog',false);
-	connect();
-});
-*/
 // DRAG TO EXIT
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -80,10 +61,13 @@ id('buttonNew').addEventListener('click', function() { // show the log dialog
 	id('buttonAddLog').style.display='block';
 });
 // EDIT LOG CONTENT
-id('logTextField').addEventListener('change',setSave);
+id('logDateField').addEventListener('input',setSave);
+id('logDaysField').addEventListener('input',setSave);
+id('logTextField').addEventListener('input',setSave);
+id('logTagList').addEventListener('input',setSave);
 // ALLOW SAVING OF UPDATED TRANSACTION
 function setSave() {
-	console.log('transaction changed');
+	console.log('log changed');
 	if(id('buttonAddLog').style.display!='block') id('buttonSaveLog').style.display='block';
 }
 // CHOOSE A TAG
@@ -99,7 +83,6 @@ id('tagChooser').addEventListener('change', function() {
 		log.tags.push(tag);
 		listLogTags();
 	}
-    // toggleDialog('tagDialog',false);
     toggleDialog('logDialog',true);
 });
 // INPUT NEW TAG

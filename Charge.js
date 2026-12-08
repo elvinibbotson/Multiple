@@ -16,22 +16,8 @@ var currentDialog;
 var dragStart={};
 var dragX;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-// var syncDay; // latest sync
 var latest; // latest change
 var capacity=48; // usable battery capacity (kWh) for Peugeot e-208
-/* solid session & authentication...
-const auth=solidClientAuthentication;
-const session=auth.getDefaultSession();
-// TAP HEADER
-id('headerTitle').addEventListener('click',function() {
-	toggleDialog('syncDialog',true);
-})
-// TAP SYNC
-id('buttonSync').addEventListener('click',function() {
-	toggleDialog('syncDialog',false);
-	connect();
-});
-*/
 // SWIPE RIGHT TO EXIT
 id('main').addEventListener('touchstart', function(event) {
     dragStart.x=event.changedTouches[0].clientX;
@@ -116,12 +102,6 @@ id('buttonDeleteLog').addEventListener('click', function() {
 	toggleDialog("logDialog", false);
 	populateList();
 });
-/* DISPLAY MESSAGE
-function display(message) {
-	id('messageDialog').innerHTML=message;
-	toggleDialog('messageDialog',true);
-}
-*/
 // CLOSE DIALOG
 id('curtain').addEventListener('click',function() {
 	toggleDialog(currentDialog,false);
@@ -171,8 +151,18 @@ function openLog(month) {
 		id('buttonDeleteLog').style.display='block';
 		id('buttonDeleteLog').style.color='red';
 		id('buttonAddLog').style.display='none';
-		id('buttonSaveLog').style.display='block';
+		id('buttonSaveLog').style.display='none';
 	}
+}
+// EDIT LOG CONTENT
+id('logDate').addEventListener('input',setSave);
+id('logMiles').addEventListener('input',setSave);
+id('logStartCharge').addEventListener('input',setSave);
+id('logEndCharge').addEventListener('input',setSave);
+// ALLOW SAVING OF UPDATED TRANSACTION
+function setSave() {
+	console.log('log changed');
+	if(id('buttonAddLog').style.display!='block') id('buttonSaveLog').style.display='block';
 }
 // POPULATE LOGS LIST
 function populateList() {
@@ -272,90 +262,6 @@ function save() {
 	latest=new Date().toString();
 	window.localStorage.setItem('latest',latest);
 }
-/* SOLID CODE
-function connect() {
-	message('CONNECT - logging in');
-	try {
-		auth.login({
-    		oidcIssuer:"https://privatedatapod.com",
-    		redirectUrl:window.location.href,
-    		clientName:"Charge"
-    	});
-	}
-	catch(error) {console.error(error.message);}
-}
-auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
-	if(session.info.isLoggedIn) {
-		console.log('logged in as '+session.info.webId);
-		message('LOGGED IN',false);
-    	sync();
-	}
-});
-async function sync() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-	console.log('latest is '+latest);
-	message('SYNC - DOWNLOAD?',true);
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/ChargeData.json',
-	{ // ONLY RESTORE DATA FROM POD IF NEWER THAN CURRENT LOCAL DATA
-		method: 'GET',
-		headers: {'If-Modified-Since':latest}
-	});
-	console.log('response: '+response.ok);
-	if(response.ok) {
-		var body=await response.json();
-		console.log('response - last modified: '+response.lastModified);
-		logs=body.logs;
-		charges=body.charges;
-		console.log(logs.length+' logs and '+charges.length+' charges read');
-		logs.sort(function(a,b) {return Date.parse(a.date)-Date.parse(b.date)}); // date order
-		charges.sort(function(a,b) {return Date.parse(a.date)-Date.parse(b.date)});
-		populateList();
-		save();
-		message(logs.length+' logs and '+charges.length+' charges downloaded',false);
-		disconnect();
-	}
-	else { // local data is newer - upload to pod
-		message('|no download - UPLOAD',false);
-		upload();
-	}
-	// syncDay=new Date()/86400000;
-	// window.localStorage.setItem('syncDay',syncDay);
-	load(); // ensure working with latest dataset
-}
-async function upload() {
-  	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-  	console.log("UPLOAD");
-	var fileName="drive/ChargeData.json";
-	if(logs.length<1) {
-		message('NO DATA');
-		disconnect();
-		return;
-	}
-	console.log(logs.length+" logs and "+charges.length+" charges - upload");
-	var data={'logs': logs,"charges": charges};
-	var json=JSON.stringify(data);
-	try {
-		response=await session.fetch('https://elvinibbotson.privatedatapod.com/'+fileName,{
-			method:'PUT',
-			headers:{'Content-Type':'application/json'},
-			body:json
-		});
-		if(!response.ok) {
-    		throw new Error(`Response status: ${response.status}`);
-    	}
-    	console.log('data saved, status: '+response.status);
-    	message(logs.length+' logs uploaded',false);
-    	// syncDay=new Date()/86400000;
-		// window.localStorage.setItem('syncDay',syncDay);
-		disconnect();
-	}
-	catch(error) {console.error(error.message);alert(error.message);}
-}
-async function disconnect() {
-	var response=await session.logout({logoutType: 'app'});
-	console.log('logout response: ${response.status}');
-}
-*/
 // MESSAGE
 function message(text,clear) {
 	console.log(text);
@@ -367,31 +273,4 @@ function message(text,clear) {
 scr.w=screen.width;
 scr.h=screen.height;
 console.log('screen size: '+scr.w+'x'+scr.h+'px');
-// syncDay=window.localStorage.getItem('syncDay');
-// console.log('latest sync: '+syncDay);
-/*
-if(!syncDay) {
-	syncDay=new Date(0)/86400000; // default to 1970
-	window.localStorage.setItem('syncDay',syncDay);
-}
-
-latest=window.localStorage.getItem('latest');
-if(!latest) {
-	latest=new Date(0).toString(); // default to 1970
-	window.localStorage.setItem('latest',latest);
-}
-console.log('latest change: '+latest);
-*/
 load();
-if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
-/* SERVICE WORKER
-if (navigator.serviceWorker.controller) {
-	console.log('Active service worker found, no need to register')
-} else { //Register the ServiceWorker
-	navigator.serviceWorker.register('sw.js', {
-		scope: '/Charge/'
-	}).then(function(reg) {
-		console.log('Service worker has been registered for scope:'+ reg.scope);
-	});
-}
-*/
