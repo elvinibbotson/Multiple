@@ -109,7 +109,7 @@ async function upload(n) {
 	console.log('upload '+names[n]);
 	var data=window.localStorage.getItem(names[n]);
 	var fileName="drive/"+names[n]+".json";
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive'+names[n]+'.json',{
+	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[n]+'.json',{
 		method:'PUT',
 		headers:{'Content-Type':'application/json'},
 		body:data
