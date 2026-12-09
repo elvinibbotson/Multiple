@@ -15,36 +15,9 @@ var path=[];
 var lastSave=null;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
 var dragStart={};
-// var syncDay;
-var latest;
 var keyCode=null;
 var locked=true;
 var secure=false;
-/* solid session & authentication...
-const auth=solidClientAuthentication;
-const session=auth.getDefaultSession();
-// TAP HEADER
-id('heading').addEventListener('click',function() {
-	if(depth<1) showDialog('syncDialog',true);
-	else {
-		list=items[itemIndex];
-		console.log('list: '+list.text+'; type: '+list.type); 
-		id('listField').value=list.text;
-		id('checkBoxes').checked=list.type&2;
-		id('checkAlpha').checked=list.type&4;
-		id('checkSecure').checked=list.type>7;
-		id('deleteListButton').style.display='block';
-		id('listSaveButton').style.display='block';
-		id('listAddButton').style.display='none';
-		showDialog('listDialog',true);
-	}
-})
-// TAP SYNC
-id('buttonSync').addEventListener('click',function() {
-	showDialog('syncDialog',false);
-	connect();
-});
-*/
 // DRAG TO CHANGE DEPTH
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -229,10 +202,7 @@ function move(up) { // move note up/down
 	loadList();
 }
 // NOTE
-id('noteField').addEventListener('change',setChange);
-function setChange() {
-	if(id('noteAddButton').style.display!='block') id('noteSaveButton').style.display='block';
-}
+id('noteField').addEventListener('input',setSave);
 id('noteAddButton').addEventListener('click',function() {
 	item.text=id('noteField').value;
 	item.path=list.path;
@@ -270,6 +240,10 @@ id('deleteNoteButton').addEventListener('click',function() {
 	loadList();
 })
 // LIST
+id('listField').addEventListener('input',setSave);
+id('checkBoxes').addEventListener('input',setSave);
+id('checkAlpha').addEventListener('input',setSave);
+id('checkSecure').addEventListener('input',setSave);
 id('listAddButton').addEventListener('click',function() {
 	if(id('checkBoxes').checked) item.type|=2;
 	if(id('checkAlpha').checked) item.type|=4;
@@ -305,6 +279,9 @@ id('deleteListButton').addEventListener('click',function() {
 	save();
 	loadList();
 })
+function setSave() {
+	if(id('noteAddButton').style.display!='block') id('noteSaveButton').style.display='block';
+}
 function checkItem(n) {
     items[notes[n]].checked=!items[notes[n]].checked;
     console.log(items[notes[n]].text+" checked is "+items[notes[n]].checked);
@@ -435,18 +412,14 @@ function populateList() {
 function load() {
 	var data=localStorage.getItem('ListsData');
 	if(!data) {
-		latest=new Date(0);
 		message('NO DATA');
 		list={"path":'',"type":1};
 		depth=0;
-		// if(keyCode===null) getPIN(); // set PIN at first use
 		return;
 	}
 	data=JSON.parse(data);
-	latest=data.timestamp;
-	if(!latest) latest=new Date(0);
 	items=data.items;
-	console.log('latest: '+latest+'; '+items.length+' items');
+	console.log(items.length+' items');
 	list.path='';
 	for(var i in items) { // decrypt secure items
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
@@ -457,7 +430,7 @@ function save() {
 	for(var i in items) { // encrypt secure items
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 	}
-	var data={"timestamp":new Date(),"items":items};
+	var data={"timestamp":Math.round(Date.now()/60000),"items":items};
 	// var data={"timestamp":new Date(),"keyCode":cryptify(keyCode,'secret'),"items":items};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('ListsData',json);
@@ -466,85 +439,6 @@ function save() {
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 	}
 }
-/* SOLID CODE
-function connect() {
-	console.log('CONNECT - logging in');
-	try {
-		auth.login({
-    		oidcIssuer:"https://privatedatapod.com",
-    		redirectUrl:window.location.href,
-    		clientName:"Lists"
-    	});
-	}
-	catch(error) {console.error(error.message);}
-}
-auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
-	if(session.info.isLoggedIn) {
-		console.log('logged in as '+session.info.webId);
-		message('LOGGED IN',false);
-    	sync();
-	}
-});
-async function sync() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-	console.log('latest is '+latest);
-	message('SYNC - DOWNLOAD?',true);
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/ListsData.json',
-	{ // ONLY RESTORE DATA FROM POD IF NEWER THAN CURRENT LOCAL DATA
-		method: 'GET',
-		headers: {'If-Modified-Since':latest}
-	});
-	console.log('response: '+response.ok);
-	if(response.ok) {
-		var body=await response.json();
-		console.log('response - last modified: '+response.lastModified);
-		items=body.items;
-		message(items.length+' items downloaded',false);
-		save();
-		disconnect();
-	}
-	else { // local data is newer - upload to pod
-		message('no download - UPLOAD',false);
-		upload();
-	}
-	// syncDay=new Date()/86400000;
-	// window.localStorage.setItem('syncDay',syncDay);
-	load(); // ensure working with latest dataset
-}
-async function upload() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-  	console.log("BACKUP");
-	var fileName="drive/ListsData.json";
-	console.log(items.length+" items - upload");
-	if(items.length<1) {
-		message('NO DATA');
-		disconnect();
-		return;
-	}
-	var data={'items': items};
-	var json=JSON.stringify(data);
-	try {
-		response=await session.fetch('https://elvinibbotson.privatedatapod.com/'+fileName,{
-			method:'PUT',
-			headers:{'Content-Type':'application/json'},
-			body:json
-		});
-		if(!response.ok) {
-    		throw new Error(`Response status: ${response.status}`);
-    	}
-    	console.log('data uploaded, status: '+response.status);
-    	message(items.length+' items uploaded');
-    	// syncDay=new Date()/86400000;
-		// window.localStorage.setItem('syncDay',syncDay);
-		disconnect();
-	}
-	catch (error) {console.error(error.message);alert(error.message);}
-}
-async function disconnect() {
-	var response=await session.logout({logoutType: 'app'});
-	console.log('logout response: ${response.status}');
-}
-*/
 // GET PIN
 function getPIN() {
 	showDialog('keyDialog',true);
@@ -632,23 +526,4 @@ console.log('key: '+keyCode);
 if(!keyCode) getPIN();
 else keyCode=cryptify(keyCode,'secret');
 console.log('keyCode: '+keyCode);
-// syncDay=window.localStorage.getItem('syncDay');
-/*
-if(!syncDay) {
-	syncDay=new Date(0)/86400000; // default to 1970
-	window.localStorage.setItem('syncDay',syncDay);
-}
-*/
 load();
-// if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
-/* implement service worker if browser is PWA friendly
-if (navigator.serviceWorker.controller) {
-	console.log('Active service worker found, no need to register')
-} else { //Register the ServiceWorker
-	navigator.serviceWorker.register('sw.js', {
-		scope: '/Lists/'
-	}).then(function(reg) {
-		console.log('Service worker has been registered for scope:'+ reg.scope);
-	});
-}
-*/

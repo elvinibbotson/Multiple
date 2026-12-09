@@ -15,7 +15,6 @@ var tags=[];
 var findTag=null;
 var currentDialog=null;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-var latest; // time/date of latest change
 // DRAG TO EXIT
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -244,14 +243,11 @@ function load() {
 	var data=localStorage.getItem('LogData');
 	if(!data) {
 		message('NO DATA');
-		latest=new Date(0);
 		return;
 	}
 	data=JSON.parse(data);
-	latest=data.timestamp;
-	if(!latest) latest=new Date(0);
 	logs=data.logs;
-	console.log(logs.length+' logs read; latest: '+latest);
+	console.log(logs.length+' logs read');
 	tags=[]; // build tag list
 	for(var i=0;i<logs.length;i++) {
 		for(var j in logs[i].tags) { // for each tag in each log...
@@ -281,91 +277,11 @@ function load() {
 	populateList();
 }
 function save() {
-	var data={"timestamp":new Date(),"logs":logs};
+	var data={"timestamp":Math.round(Date.now()/60000),"logs":logs};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('LogData',json);
 	console.log('data saved to LogData');
-	// latest=new Date().toString();
-	// window.localStorage.setItem('latest',latest);
 }
-/* SOLID CODE
-function connect() {
-	message('CONNECT - logging in');
-	try {
-		auth.login({
-    		oidcIssuer:"https://privatedatapod.com",
-    		redirectUrl:window.location.href,
-    		clientName:"Log"
-    	});
-	}
-	catch(error) {console.error(error.message);}
-}
-auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
-	if(session.info.isLoggedIn) {
-		console.log('logged in as '+session.info.webId);
-		message('LOGGED IN',false);
-    	sync();
-	}
-});
-async function sync() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-	// latest=window.localStorage.getItem('latest');
-	console.log('latest is '+latest);
-	message('SYNC - DOWNLOAD?',true);
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/LogData.json',
-	{ // ONLY RESTORE DATA FROM POD IF NEWER THAN CURRENT LOCAL DATA
-		method: 'GET',
-		headers: {'If-Modified-Since':latest}
-	});
-	console.log('response: '+response.ok);
-	if(response.ok) {
-		body=await response.json();
-		console.log('response - last modified: '+response.lastModified);
-		logs=body.logs;
-		save();
-		message(logs.length+' logs downloaded',false);
-		disconnect();
-	}
-	else { // local data is newer - upload to pod
-		message('|no download - UPLOAD',false);
-		upload();
-	}
-	load(); // ensure working with latest dataset
-}
-async function upload() {
-  	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-  	console.log("UPLOAD",false);
-	var fileName="drive/LogData.json";
-	console.log(logs.length+" logs - upload");
-	if(logs.length<1) { // NEW
-		message('NO DATA');
-		disconnect();
-		return;
-	}
-	var data={'logs': logs};
-	var json=JSON.stringify(data);
-	try {
-		response=await session.fetch('https://elvinibbotson.privatedatapod.com/'+fileName,{
-			method:'PUT',
-			headers:{'Content-Type':'application/json'},
-			body:json
-		});
-		if(!response.ok) {
-    		throw new Error(`Response status: ${response.status}`);
-    	}
-    	console.log('data saved, status: '+response.status);
-    	message(logs.length+' logs uploaded');
-    	// syncDay=new Date()/86400000;
-		// window.localStorage.setItem('syncDay',syncDay);
-		disconnect();
-	}
-	catch(error) {console.error(error.message);alert(error.message);}
-}
-async function disconnect() {
-	var response=await session.logout({logoutType: 'app'});
-	console.log('logout response: ${response.status}');
-}
-*/
 // DISPLAY MESSAGE
 function message(text,clear) {
 	console.log(text);
@@ -375,14 +291,4 @@ function message(text,clear) {
 }
 // START-UP CODE
 load();
-/* implement service worker if browser is PWA friendly 
-if (navigator.serviceWorker.controller) {
-	console.log('Active service worker found, no need to register')
-} else { //Register the ServiceWorker
-	navigator.serviceWorker.register('sw.js', {
-		scope: '/Log/'
-	}).then(function(reg) {
-		console.log('Service worker has been registered for scope:'+ reg.scope);
-	});
-}
-*/
+

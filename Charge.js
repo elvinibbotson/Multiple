@@ -16,7 +16,6 @@ var currentDialog;
 var dragStart={};
 var dragX;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-var latest; // latest change
 var capacity=48; // usable battery capacity (kWh) for Peugeot e-208
 // SWIPE RIGHT TO EXIT
 id('main').addEventListener('touchstart', function(event) {
@@ -242,7 +241,6 @@ function populateList() {
 function load() {
 	var data=window.localStorage.getItem('ChargeData');
 	if(!data) {
-		latest=new Date(0).toString();
 		message('NO DATA');
 		return;
 	}
@@ -255,12 +253,10 @@ function load() {
 	populateList();
 }
 function save() {
-	var data={'logs': logs,'charges':charges};
+	var data={'timestamp':Math.floor(Date.now()/60000),'logs': logs,'charges':charges};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('ChargeData',json);
 	console.log('data saved to ChargeData');
-	latest=new Date().toString();
-	window.localStorage.setItem('latest',latest);
 }
 // MESSAGE
 function message(text,clear) {

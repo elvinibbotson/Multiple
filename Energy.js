@@ -24,7 +24,6 @@ var canvasL=0;
 var intervalX=0;
 var intervalY=0;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-var latest; // latest change
 // DRAG TO GO BACK
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -182,24 +181,12 @@ function setSave() {
 }
 // POPULATE LOGS LIST
 function populateList() {
-	/*
-	console.log("populate log list");
-	logs=[];
-	var data=window.localStorage.getItem('logs');
-	logs=JSON.parse(data);
-	if(!logs || logs.length<1) {
-		toggleDialog('dataDialog',true);
-		return;
-	}
-	logs.sort(function(a,b) { return Date.parse(a.date)-Date.parse(b.date)}); // date order
-	*/
 	console.log("populate list with "+logs.length+' logs');
 	id('list').innerHTML=""; // clear list
 	var html="";
 	var d="";
 	var mon=0;
   	for(var i=logs.length-1; i>=0; i--) { // list latest first
-  		// console.log('log '+i+': '+logs[i].grid+'kWh');
   		var listItem=document.createElement('li');
 		listItem.index=i;
 	 	listItem.classList.add('log-item');
@@ -386,26 +373,21 @@ function selectLog() {
 function load() {
 	var data=localStorage.getItem('EnergyData');
 	if(!data) {
-		latest=new Date(0);
 		message('No data - sync');
 		return;
 	}
 	console.log('data: '+data.length+' bytes');
 	data=JSON.parse(data);
-	latest=data.timestamp;
-	if(!latest) latest=new Date(0);
     logs=data.logs;
     console.log(logs.length+' logs read');
     logs.sort(function(a,b) {return Date.parse(a.date)-Date.parse(b.date)}); // date order
 	populateList();
 }
 function save() {
-	var data={"timestamp":new Date(),"logs":logs}
+	var data={"timestamp":Math.round(Date.now()/60000),"logs":logs}
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('EnergyData',json);
 	console.log('data saved to EnergyData');
-	latest=new Date().toString();
-	window.localStorage.setItem('latest',latest);
 }
 // DISPLAY MESSAGE
 function message(text) {
@@ -428,15 +410,4 @@ id("background").height=scr.h;
 canvas=id('canvas').getContext('2d');
 background=id('background').getContext('2d');
 load();
-// if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
-/* implement service worker if browser is PWA friendly 
-if (navigator.serviceWorker.controller) {
-	console.log('Active service worker found, no need to register')
-} else { //Register the ServiceWorker
-	navigator.serviceWorker.register('sw.js', {
-		scope: '/Energy/'
-	}).then(function(reg) {
-		console.log('Service worker has been registered for scope:'+ reg.scope);
-	});
-}
-*/
+

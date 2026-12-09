@@ -18,22 +18,7 @@ var list=[];
 var currentDialog=null;
 var view='list';
 var canvas=null;
-// var syncDay;
-var latest;
 var months="JanFebMarAprMayJunJulAugSepOctNovDec";
-/* solid session & authentication...
-const auth=solidClientAuthentication;
-const session=auth.getDefaultSession();
- TAP HEADER
-id('heading').addEventListener('click',function() {
-	if(!account) toggleDialog('syncDialog',true);
-})
-// TAP SYNC
-id('buttonSync').addEventListener('click',function() {
-	toggleDialog('syncDialog',false);
-	connect();
-});
-*/
 // DRAG LEFT/RIGHT ACTIONS
 id('main').addEventListener('touchstart', function(event) {
     // console.log(event.changedTouches.length+" touches");
@@ -83,7 +68,6 @@ id('main').addEventListener('touchend', function(event) {
     	}
     }
 })
-// id('buttonSync').addEventListener('click',connect);
 // NEW BUTTON: create new account or transaction
 id('buttonNew').addEventListener('click',function() {
 	console.log("new");
@@ -160,14 +144,14 @@ id('txSign').addEventListener('click', function() {
 	setSave();
 })
 // CHANGE TRANSACTION DATE
-id('txDateField').addEventListener('change', function() {
+id('txDateField').addEventListener('input', function() {
 	console.log("change date");
 	setSave();
 })
 // CHANGE TRANSACTION AMOUNT
-id('txAmountField').addEventListener('change',setSave);
+id('txAmountField').addEventListener('input',setSave);
 // CHANGE TRANSACTION DESCRIPTION
-id('txTextField').addEventListener('change',setSave);
+id('txTextField').addEventListener('input',setSave);
 // ALLOW SAVING OF UPDATED TRANSACTION
 function setSave() {
 	console.log('transaction changed');
@@ -528,13 +512,10 @@ function drawTotals() {
 function load() {
 	var data=localStorage.getItem('MoneyData');
 	if(!data) {
-		latest=new Date(0);
 		message('No data - restore backup?');
 		return;
 	}
 	data=JSON.parse(data);
-	latest=data.timestamp;
-	if(!latest) latest=new Date(0);
 	logs=data.logs;
 	logs.sort(function(a,b) { return Date.parse(a.date)-Date.parse(b.date)}); //chronological order
 	// build accounts array
@@ -601,93 +582,11 @@ function load() {
 	listAccounts();
 }
 function save() {
-	var data={"timestamp":new Date(),"logs":logs}
+	var data={"timestamp":Math.round(Date.now()/60000),"logs":logs}
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('MoneyData',json);
 	console.log(logs.length+' logs saved');
 }
-/* SOLID CODE
-function connect() {
-	message('CONNECT - logging in');
-	try {
-		auth.login({
-    		oidcIssuer:"https://privatedatapod.com",
-    		redirectUrl:window.location.href,
-    		clientName:"Money"
-    	});
-	}
-	catch(error) {console.error(error.message);}
-}
-auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
-	if(session.info.isLoggedIn) {
-		console.log('logged in as '+session.info.webId);
-		message('LOGGED IN',false);
-    	sync();
-	}
-});
-async function sync() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-	console.log('latest is '+latest);
-	message('SYNC - DOWNLOAD?',true);
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/MoneyData.json',
-	{ // ONLY RESTORE DATA FROM POD IF NEWER THAN CURRENT LOCAL DATA
-		method: 'GET',
-		headers: {'If-Modified-Since':latest}
-	});
-	console.log('response: '+response.json);
-	if(response.ok) {
-		var body=await response.json();
-		console.log('response - last modified: '+response.headers.get('Last-Modified'));
-		logs=body.logs;
-		console.log(logs.length+" logs loaded");
-    	if(body.totals) totals=body.totals
-		console.log('totals: '+totals);
-		save();
-		message(logs.length+' logs downloaded',false);
-		disconnect();
-	}
-	else { // local data is newer - upload to pod
-		message('no download - UPLOAD',false);
-		upload();
-	}
-	// syncDay=new Date()/86400000;
-	// window.localStorage.setItem('syncDay',syncDay);
-	load(); // ensure working with latest dataset
-}
-async function upload() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-  	console.log("UPLOAD",false);
-	var fileName="drive/MoneyData.json";
-	console.log(logs.length+" logs - upload");
-	if(logs.length<1) {
-		message('NO DATA');
-		disconnect();
-		return;
-	}
-	var data={'logs':logs,'totals':totals};
-  	var json=JSON.stringify(data);
-	try {
-		response=await session.fetch('https://elvinibbotson.privatedatapod.com/'+fileName,{
-			method:'PUT',
-			headers:{'Content-Type':'application/json'},
-			body:json
-		});
-		if(!response.ok) {
-    		throw new Error(`Response status: ${response.status}`);
-    	}
-    	console.log('data uploaded, status: '+response.status);
-    	message(logs.length+' logs uploaded');
-    	disconnect();
-    	// syncDay=new Date()/86400000;
-		// window.localStorage.setItem('syncDay',syncDay);
-	}
-	catch(error) {console.error(error.message);alert(error.message);}
-}
-async function disconnect() {
-	var response=await session.logout({logoutType: 'app'});
-	console.log('logout response: ${response.status}');
-}
-*/
 // DISPLAY MESSAGE
 function message(text,clear) {
 	console.log(text);
@@ -729,30 +628,6 @@ totals=JSON.parse(window.localStorage.getItem('totals')); // grand totals for ea
 console.log('totals: '+totals);
 if(totals==null) totals=[];
 console.log(totals.length+' totals');
-/*
-latest=window.localStorage.getItem('latest');
-if(!latest) {
-	latest=new Date(0).toString(); // defaults to 1970
-	window.localStorage.setItem('latest',latest);
-}
-*/
-// syncDay=window.localStorage.getItem('syncDay');
-/*
-if(!syncDay) {
-	syncDay=new Date(0)/86400000; // default to 1970
-	window.localStorage.setItem('syncDay',syncDay);
-}
-*/
 load();
-// if(new Date()/86400000-syncDay>5) message('More than 5 days since last sync.');
-/* SERVICE WORKER
-if(navigator.serviceWorker.controller) {
-	console.log('Active service worker found, no need to register')
-}
-else { // Register the ServiceWorker
-	navigator.serviceWorker.register('sw.js', {scope: '/Money/'}).then(function(reg) {
-	    console.log('Service worker has been registered for scope:'+ reg.scope);
-	});
-}
-*/
+
  

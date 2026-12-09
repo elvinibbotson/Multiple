@@ -17,19 +17,6 @@ var lang='English';
 var currentDialog;
 var finds=[]; // NEW: list of words matching find term
 var findIndex=null;
-// var syncDay=null;
-// solid session & authentication...
-const auth=solidClientAuthentication;
-const session=auth.getDefaultSession();
-// TAP HEADER
-id('header').addEventListener('click',function() {
-	showDialog('syncDialog',true);
-})
-// TAP SYNC
-id('buttonSync').addEventListener('click',function() {
-	hide('syncDialog');
-	connect();
-});
 // EVENT LISTENERS
 id('main').addEventListener('touchstart', function(event) {
     dragStart.x=event.changedTouches[0].clientX;
@@ -209,7 +196,6 @@ id('buttonAdd').addEventListener('click',function() {
     hide('help');
     hide('buttonAdd');
 });
-// id('wordField').addEventListener('change',nextStep);
 id('buttonDelete').addEventListener('click',function() {
     alert("DELETE WORD");
     words.splice(wordIndex,1);
@@ -254,13 +240,13 @@ function load() {
 	var data=localStorage.getItem('GoData');
 	if(!data) {
 		message('NO DATA');
-		latest=new Date(0);
+		latest=0;
 		return;
 	}
 	console.log('data: '+data.length+' bytes');
     data=JSON.parse(data);
     latest=data.timestamp;
-    if(!latest) latest=new Date(0);
+    if(!latest) latest=0;
     words=data.words;
     console.log(words.length+' words loaded - latest: '+words[words.length-1].romaji);
     id('wordCount').innerText=words.length+' words';
@@ -268,92 +254,11 @@ function load() {
 // SAVE VOCABULARY
 function save() {
 	console.log('save '+words.length+' words');
-	var data={"timestamp":new Date(), "words":words}
+	var data={"timestamp":Math.round(Date.now()/60000), "words":words}
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('GoData',json);
 	console.log('data saved to GoData');
 }
-/* SOLID CODE
-function connect() {
-	console.log('CONNECT - logging in');
-	try {
-		auth.login({
-    		oidcIssuer:"https://privatedatapod.com",
-    		redirectUrl:window.location.href,
-    		clientName:"Go"
-    	});
-	}
-	catch(error) {console.error(error.message);}
-}
-auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
-	if(session.info.isLoggedIn) {
-		console.log('logged in as '+session.info.webId);
-		message('LOGGED IN',false);
-    	sync();
-	}
-});
-async function sync() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-	console.log('latest is '+latest);
-	message('SYNC - DOWNLOAD?',true);
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/GoData.json',
-	{ // ONLY RESTORE DATA FROM POD IF NEWER THAN CURRENT LOCAL DATA
-		method: 'GET',
-		headers: {'If-Modified-Since':latest}
-	});
-	console.log('response: '+response.ok);
-	if(response.ok) {
-		var body=await response.json();
-		console.log('response - last modified: '+response.lastModified);
-		words=body.words;
-		message(words.length+' words downloaded',false);
-		save();
-		disconnect();
-	}
-	else { // local data is newer - upload to pod
-		message('no download - UPLOAD',false);
-		upload();
-	}
-	// syncDay=new Date()/86400000;
-	// window.localStorage.setItem('syncDay',syncDay);
-	load(); // ensure working with latest dataset
-}
-async function upload() {
-	if(!session.info.isLoggedIn) {connect(); return;} // ensure connected
-  	console.log("BACKUP");
-  	console.log(words.length+" words - upload");
-	if(words.length<1) {
-		message('NO DATA');
-		disconnect();
-		return;
-	}
-	var fileName="drive/GoData.json";
-	var data={
-        'words': words
-    };
-    var json=JSON.stringify(data);
-	try {
-		response=await session.fetch('https://elvinibbotson.privatedatapod.com/'+fileName,{
-			method:'PUT',
-			headers:{'Content-Type':'application/json'},
-			body:json
-		});
-		if(!response.ok) {
-    		throw new Error(`Response status: ${response.status}`);
-    	}
-    	console.log('data uploaded, status: '+response.status);
-    	message(items.length+' items uploaded');
-    	// syncDay=new Date()/86400000;
-		// window.localStorage.setItem('syncDay',syncDay);
-		disconnect();
-	}
-	catch (error) {console.error(error.message);alert(error.message);}
-}
-async function disconnect() {
-	var response=await session.logout({logoutType: 'app'});
-	console.log('logout response: ${response.status}');
-}
-*/
 // DISPLAY MESSAGE
 function message(text) {
 	id('message').innerText=text;
