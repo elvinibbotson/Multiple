@@ -22,11 +22,12 @@ function sync() {
 	console.log('sync...');
 	id('syncMessage').innerText+='';
 	for(var i=0;i<6;i++) { // get timestamps for latest changes to data
+		// console.log('get timestamp for '+names[i]);
 		data=window.localStorage.getItem(names[i]);
-		if(!data) { // no local dataset
+		// console.log(' data: '+data);
+		if(data===null) { // no local dataset
 			console.log('no data for '+names[i]);
 			localTimes.push(0); // effectively no timestamp
-			// downs.push(i); // download from pod
 			continue;
 		}
 		else data=JSON.parse(data);
@@ -34,7 +35,6 @@ function sync() {
 		// TEMPORARY
 		if(isNaN(timestamp)) timestamp=minutes(timestamp);  // deal with old data
 		//
-		// console.log(names[i]+' timestamp: '+timestamp);
 		localTimes.push(timestamp);
 	}
 	for(i=0;i<6;i++) console.log(names[i]+' timestamp: '+localTimes[i]);
@@ -96,6 +96,7 @@ async function getLastMods() {
 async function download(n) {
 	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	console.log('download '+names[n]);
+	/* OVER-COMPLICATED?...
 	var data;
 	var json={};
 	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[n]+'.json',{method: 'GET',});
@@ -110,12 +111,21 @@ async function download(n) {
 		window.localStorage.setItem(name,JSON.stringify(json));
 		message(names[n]+' downloaded');
 	}
+	*/
+	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[n]+'.json',{method: 'GET',}); 
+	console.log('response: '+response.ok);
+	if(response.ok) {
+		var data=await response.json();
+		data=JSON.stringify(data);
+		window.localStorage.setItem(names[n],data);
+		message(names[n]+' downloaded');
+	}
+	else message(names[n]+' upload failed');
 }
 async function upload(n) {
 	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	console.log('upload '+names[n]);
 	var data=window.localStorage.getItem(names[n]);
-	// var fileName="drive/"+names[n]+".json";
 	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[n]+'.json',{
 		method:'PUT',
 		headers:{'Content-Type':'application/json'},
