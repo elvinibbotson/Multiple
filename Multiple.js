@@ -20,6 +20,7 @@ function sync() {
 	var data;
 	var timestamp;
 	console.log('sync...');
+	id('syncMessage').innerText+='';
 	for(var i=0;i<6;i++) { // get timestamps for latest changes to data
 		data=window.localStorage.getItem(names[i]);
 		if(!data) { // no local dataset
