@@ -277,7 +277,7 @@ function load() {
 	populateList();
 }
 function save() {
-	var data={"timestamp":Math.round(Date.now()/60000),"logs":logs};
+	var data={"timestamp":Math.floor(Date.now()/60000),"logs":logs};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('LogData',json);
 	console.log('data saved to LogData');

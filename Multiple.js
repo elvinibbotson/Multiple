@@ -1,8 +1,8 @@
 'use strict';
 // GLOBAL VARIABLES	
 var names=['MoneyData','ListsData','LogData','EnergyData','ChargeData','GoData'];
-var timestamps=[]; // localStorage timestamps for each dataset
-var lastmods=[]; // pod lastModified for each data file
+var localTimes=[]; // localStorage timestamps for each dataset
+var podTimes=[]; // timestamp for each data file in pod
 var ups=[]; // numbers of datasets to upload to pod
 var downs=[]; // numbers of datasets to download from pod
 var count=0; // count datasets checked
@@ -24,7 +24,7 @@ function sync() {
 		data=window.localStorage.getItem(names[i]);
 		if(!data) { // no local dataset
 			console.log('no data for '+names[i]);
-			timestamps.push(0); // effectively no timestamp
+			localTimes.push(0); // effectively no timestamp
 			// downs.push(i); // download from pod
 			continue;
 		}
@@ -34,9 +34,9 @@ function sync() {
 		if(isNaN(timestamp)) timestamp=minutes(timestamp);  // deal with old data
 		//
 		// console.log(names[i]+' timestamp: '+timestamp);
-		timestamps.push(timestamp);
+		localTimes.push(timestamp);
 	}
-	for(i=0;i<6;i++) console.log(names[i]+' timestamp: '+timestamps[i]);
+	for(i=0;i<6;i++) console.log(names[i]+' timestamp: '+localTimes[i]);
 	getLastMods();
 }
 // SOLID CODE
@@ -61,22 +61,28 @@ auth.handleIncomingRedirect({restorePreviousSession:true}).then(function(){
 async function getLastMods() {
 	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	var response;
-	var lastmod;
+	var data;
+	var timestamp;
 	for(var i=0;i<6;i++) {
 		response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[i]+'.json', {method: 'GET'});
 		console.log('response: '+response.ok);
 		if(response.ok) {
-			lastmod=response.headers.get('Last-Modified');
-			lastmod=minutes(lastmod);
-			console.log(names[i]+' last modified: '+lastmod);
-			lastmods[i]=lastmod;
+			data=await response.json();
+			timestamp=data.timestamp;
+			// TEMPORARY
+				if(isNaN(timestamp)) timestamp=minutes(timestamp);  // deal with old data
+			//
+			// lastmod=response.headers.get('Last-Modified');
+			// lastmod=minutes(lastmod);
+			console.log(names[i]+' timestamp: '+timestamp);
+			podTimes[i]=timestamp;
 		}
 		else {
 			console.log('no response for '+names[i]);
-			lastmods[i]=0; // effectively no lastmod 
+			podTimes[i]=0; // effectively no lastmod 
 		}
-		if(lastmods[i]>timestamps[i]) downs.push(i);
-		else if(timestamps[i]>lastmods[i]) ups.push(i);
+		if(podTimes[i]>localTimes[i]) downs.push(i);
+		else if(localTimes[i]>podTimes[i]) ups.push(i);
 		count++;
 		console.log(names[i]+' checked - count is '+count);
 	}
@@ -95,7 +101,7 @@ async function download(n) {
 	console.log('response: '+response.ok);
 	if(response.ok) {
 		data=await response.json();
-		json.timestamp=lastmods[n]; // same as pod file
+		json.timestamp=podTimes[n]; // same as pod file
 		if(name=='ListsData') json.items=data.items;
 		else if(name=='GoData') json.words=data.words;
 		else json.logs=data.logs;
@@ -108,7 +114,7 @@ async function upload(n) {
 	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	console.log('upload '+names[n]);
 	var data=window.localStorage.getItem(names[n]);
-	var fileName="drive/"+names[n]+".json";
+	// var fileName="drive/"+names[n]+".json";
 	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[n]+'.json',{
 		method:'PUT',
 		headers:{'Content-Type':'application/json'},
@@ -123,7 +129,7 @@ function id(el) {
 	return document.getElementById(el);
 }
 function message(text) {
-	// console.log(text);
+	console.log(text);
 	id('syncMessage').innerText+='\n'+text;
 }
 function minutes(date) {
@@ -134,27 +140,6 @@ id('buttonGroup').style.width=window.screen.width+'px';
 id('buttonGroup').style.height=window.screen.width+'px';
 id('syncPanel').style.top=((window.screen.height-320)/2)+'px';
 id('syncPanel').style.display='block';
-/*
-lastSync=window.localStorage.getItem('lastSync');
-// console.log('lastSync: '+lastSync);
-if(!lastSync) {
-	lastSync=0; // default to 1970
-	window.localStorage.setItem('lastSync',lastSync);
-}
-// TEMPORARY
-if(isNaN(lastSync)) lastSync=minutes(lastSync); // DEAL WITH OLDER CODE
-else lastSync=Math.floor(lastSync);
-//
-console.log('lastSync: '+lastSync+' (minutes)');
-var interval=Math.floor(Date.now()/60000-lastSync);
-var text;
-console.log(interval+' minutes ago');
-if(interval<3) text='just now'; // sync within last 3 minutes...
-else if(interval<180) text=interval+' minutes ago'; // ...3 hours...
-else if(interval<2880) text=Math.floor(interval/60)+' hours ago'; // ...or last 2 days
-else text=Math.floor(interval/1440)+' days ago';
-message('last sync '+text);
-*/
 console.log('go...');
 // SERVICE WORKER
 if(navigator.serviceWorker.controller) {

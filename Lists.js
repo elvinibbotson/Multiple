@@ -430,7 +430,7 @@ function save() {
 	for(var i in items) { // encrypt secure items
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 	}
-	var data={"timestamp":Math.round(Date.now()/60000),"items":items};
+	var data={"timestamp":Math.floor(Date.now()/60000),"items":items};
 	// var data={"timestamp":new Date(),"keyCode":cryptify(keyCode,'secret'),"items":items};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('ListsData',json);

@@ -254,7 +254,7 @@ function load() {
 // SAVE VOCABULARY
 function save() {
 	console.log('save '+words.length+' words');
-	var data={"timestamp":Math.round(Date.now()/60000), "words":words}
+	var data={"timestamp":Math.floor(Date.now()/60000), "words":words}
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('GoData',json);
 	console.log('data saved to GoData');
