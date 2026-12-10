@@ -64,6 +64,17 @@ id('main').addEventListener('touchend', function(event) {
 id('curtain').addEventListener('click',function() {
 	showDialog(currentDialog,false);
 })
+id('heading').addEventListener('click',function() {
+	if((list.path.length<1)||(lists.length>0)||(notes.length>0)) return;
+	id('listField').value=list.path;
+	id('checkBoxes').checked=list.type&2;
+	id('checkAlpha').checked=list.type&4;
+	id('checkSecure').checked=list.type&8;
+	id('deleteListButton').style.display='block';
+	id('listSaveButton').style.display='none';
+	id('listAddButton').style.display='none';
+	showDialog('listDialog',true);
+})
 // SHOW/HIDE DIALOG
 function showDialog(dialog,show) {
     console.log('show '+dialog+': '+show);
@@ -302,7 +313,6 @@ function loadList() {
 	notes=[];
 	for(var i=0;i<items.length;i++) {
 		if(items[i].path==list.path) {
-			// if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 			if(items[i].type&1) lists.push(i); // add index of list item to lists[]...
 			else notes.push(i); // ...or to notes[]
 			console.log('list item '+i+': '+items[i].text);
@@ -431,7 +441,6 @@ function save() {
 		if(items[i].type>7) items[i].text=cryptify(items[i].text,keyCode);
 	}
 	var data={"timestamp":Math.floor(Date.now()/60000),"items":items};
-	// var data={"timestamp":new Date(),"keyCode":cryptify(keyCode,'secret'),"items":items};
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('ListsData',json);
 	console.log(items.length+' items saved');
