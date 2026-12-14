@@ -198,6 +198,11 @@ li {
 	height: 34px;
 	font-family: 'Courier',monospace;
 }
+*/
+#logMiles {
+	width: 75px;
+}
+/*
 #buttonNew {
 	right: 20px;
 	bottom: 20px;
