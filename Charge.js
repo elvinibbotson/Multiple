@@ -125,18 +125,18 @@ function openLog(month) {
 		var html=months.substr(mon*3,3)+" "+log.date.substr(0,4);
 		var val=capacity*log.percent/100;
 		val=Math.round(val);
-		html+=': '+log.miles+' miles using '+val+'kWh ('+log.percent+'% charge)<br>@ ';
+		html+=': '+log.miles+' miles using '+val+'kWh('+log.percent+'% charge)\n@ ';
 		val=log.miles/val;
 		val*=10;
 		val=Math.round(val);
 		val/=10;
-		html+=val+' mi/kWh (';
+		html+=val+' mi/kWh\n(';
 		val=log.miles/log.percent;
 		val*=10;
 		val=Math.round(val);
 		val/=10;
 		html+=val+' mi/% charge)';
-		message(html);
+		message(html,true);
 		toggleDialog('messageDialog',true);
 	}
 	else {
