@@ -58,8 +58,8 @@ id('nihongoButton').addEventListener('click', function(e) {
 	e.stopPropagation();
     lang = 'Japanese';
     mode='flashcards';
-    id('flashcardDialog').innerHTML='日本語 flashcards';
-    showDialog('flashcardDialog',true);
+    // id('flashcardDialog').innerHTML='日本語 flashcards';
+    // showDialog('flashcardDialog',true);
     hide('help');
     hide('buttonBack');
     show('buttonNext');
@@ -182,7 +182,7 @@ id('wordPanel').addEventListener('click',function() {
     show('buttonDelete');
     showDialog('wordDialog',true);
 })
-id('buttonAdd').addEventListener('click',function() {
+id('buttonNew').addEventListener('click',function() {
     hide('wordPanel');
     mode='add';
     word={};
@@ -194,7 +194,7 @@ id('buttonAdd').addEventListener('click',function() {
     hide('buttonDelete');
     showDialog('wordDialog',true);
     hide('help');
-    hide('buttonAdd');
+    hide('buttonNew');
 });
 id('buttonDelete').addEventListener('click',function() {
     alert("DELETE WORD");
@@ -325,42 +325,6 @@ function nextStep() {
 	else words[wordIndex]=word;
 	save();
     // check if this word/phrase is already in the records array - if so display alert
-	/* old code for IndexedDB...
-    var dbTransaction = db.transaction('go', "readwrite");
-    console.log("transaction ready");
-    var dbObjectStore = dbTransaction.objectStore('go');
-    console.log("objectStore ready");
-    if (recordIndex < 0) { // add new record
-        var request = dbObjectStore.add(record);
-        // request.onsuccess = function(event) {console.log("record added - id is "+event.target.id);};
-        request.onsuccess = function(event) {
-            record.id = event.target.result;
-            console.log("record added - id is " + record.id);
-            // insert into records array
-            var i = 0;
-            var found = false;
-            while ((i < records.length) && !found) {
-                // console.log("record "+i+" date: "+records[i].date);
-                if (records[i].date > record.date) found = true;
-                else i++;
-            }
-            records.splice(i, 0, record);
-            qFocus = null;
-            id('count').innerHTML = records.length;
-        };
-        request.onerror = function(event) {
-            console.log("error adding new record");
-        };
-    } else { // update record
-        var request = dbObjectStore.put(record); // update record in database
-        request.onsuccess = function(event) {
-            console.log("record " + record.id + " updated");
-        };
-        request.onerror = function(event) {
-            console.log("error updating record " + record.id);
-        };
-    }
-    */
     // id('title').innerHTML = "saved";
     id('kanji').innerHTML=word.kanji;
     id('kana').innerHTML=word.kana;
@@ -392,7 +356,7 @@ function showDialog(dialog,show) {
         id('curtain').style.height='100%';
     }
     else {
-        id(dialog).style.display='none';
+        id(currentDialog).style.display='none';
         currentDialog=null;
         // hide('buttonAdd');
         // hide ('buttonFind');

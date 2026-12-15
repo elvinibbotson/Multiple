@@ -38,6 +38,7 @@ body {
   font-size: 1.2em;
   background: "#444"
 }
+*/
 button {
 	height: 36px;
 	margin: 5px;
@@ -48,6 +49,7 @@ button {
 	border-radius: 50%;
 	float: right;
 }
+/*
 input {
 	position: absolute;
 	width: 50%;
@@ -169,10 +171,12 @@ input {
 	height: 50px;
 	z-index: 100;
 }
+/*
 #buttonFind {
 	bottom: 20px;
 	left: 20px;
 }
+*/
 #find {
 	margin: 5px;
 	float: right;
