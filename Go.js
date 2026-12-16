@@ -8,7 +8,6 @@ var dragStart={};
 var words=[];
 var word={};
 var wordIndex=null;
-// var record = {};
 var step=0;
 var cardIndex=0;
 var cardStep=0;
@@ -31,39 +30,24 @@ id('main').addEventListener('touchend', function(event) {
     	window.location.href='index.html';
     }
 })
-id('background').addEventListener('click',function() {
-	console.log('close dialogs');
-	hide('dataDialog');
-	hide('restoreDialog');
-	hide('findDialog');
-	hide('flashcardDialog');
-	hide('wordDialog');
-	hide('wordPanel');
-	show('buttonFind');
-	show('buttonAdd');
-	mode='none';
-	/*
-	id('findDialog').style.display='none';
-	id('recordDialog').style.display='none';
-	id('wordPanel').style.display='none';
-	id('buttonFind').style.display='block';
-	*/
-})
 // CLOSE DIALOG
 id('curtain').addEventListener('click',function() {
 	showDialog(currentDialog,false);
+	show('buttonFind');
+	show('buttonNew');
+	mode='none';
 })
 // JAPANESE flashcards
 id('nihongoButton').addEventListener('click', function(e) {
 	e.stopPropagation();
-    lang = 'Japanese';
+    lang='Japanese';
     mode='flashcards';
     // id('flashcardDialog').innerHTML='日本語 flashcards';
     // showDialog('flashcardDialog',true);
-    hide('help');
+    // hide('help');
     hide('buttonBack');
     show('buttonNext');
-    show('wordPanel');
+    showDialog('wordDialog',true);
     flashcard(true);
 })
 // ENGLISH flashcards
@@ -80,17 +64,15 @@ id('angloButton').addEventListener('click', function(e) {
     show('wordPanel');
     flashcard(true);
 })
+// FIND
 id('buttonFind').addEventListener('click',function() {
 	console.log('FIND');
 	mode='find';
-	hide('wordPanel');
-	showDialog('findDialog',true);
-	hide('buttonFind');
-	hide('help');
+	id('findField').value='';
 	findIndex=null;
-	// id('findDialog').style.display='block';
-	// id('buttonFind').style.display='none';
-	// id('help').innerHTML = '';
+	hide('buttonFind');
+	hide('buttonNew');
+	showDialog('findDialog',true);
 })
 id('find').addEventListener('click',function() {
     word=id('findField').value.toLowerCase();
@@ -100,25 +82,25 @@ id('find').addEventListener('click',function() {
     i=0;
     var j=0;
     var found=false;
-    record={};
+    // record={};
     finds=[];
     console.log('search '+words.length+' words for '+word);
     while(i<words.length) {
     	found=false;
     	for(j=0;j<words[i].romaji.length;j++) {
-    				if(words[i].romaji[j].indexOf(word)>=0) found=true;
-    			}
+    		if(words[i].romaji[j].indexOf(word)>=0) found=true;
+    	}
     	for(j=0;j<words[i].anglo.length;j++) {
-    				if(words[i].anglo[j].indexOf(word)>=0) found=true;
-    			}
+    		if(words[i].anglo[j].indexOf(word)>=0) found=true;
+    	}
     	if(found) finds.push(i);
     	i++;
     }
     console.log(finds.length+' matching words');
-    if (finds.length>0) { // if any matches...
+    if(finds.length>0) { // if any matches...
         findIndex=0;
         showMatch(); // show first match
-        show('wordPanel'); // id('display').style.display = 'block';
+        showDialog('wordDialog',true); // id('display').style.display = 'block';
         if(finds.length>1) {
         	show('buttonBack');
         	show('buttonNext');
@@ -128,7 +110,7 @@ id('find').addEventListener('click',function() {
         	hide('buttonNext');
         }
     }
-    else hide('wordPanel'); // id('display').style.display = 'none';
+    else message('no matching words found');
 });
 id('buttonBack').addEventListener('click',function(e) {
 	e.stopPropagation();
@@ -168,7 +150,7 @@ id('buttonNext').addEventListener('click',function(e) {
         } else flashcard(false);
 	}
 })
-id('wordPanel').addEventListener('click',function() {
+id('wordDialog').addEventListener('click',function() {
 	console.log('EDIT');
 	hide('wordPanel');
     mode='edit';
@@ -183,7 +165,6 @@ id('wordPanel').addEventListener('click',function() {
     showDialog('wordDialog',true);
 })
 id('buttonNew').addEventListener('click',function() {
-    hide('wordPanel');
     mode='add';
     word={};
     step=1;
@@ -192,8 +173,8 @@ id('buttonNew').addEventListener('click',function() {
     wordIndex=-1;
     id('label').innerHTML="kanji";
     hide('buttonDelete');
-    showDialog('wordDialog',true);
-    hide('help');
+    showDialog('wordEditDialog',true);
+    hide('buttonFind');
     hide('buttonNew');
 });
 id('buttonDelete').addEventListener('click',function() {
@@ -232,7 +213,6 @@ function flashcard(first) {
         id('kanji').innerHTML=id('kana').innerHTML=id('romaji').innerHTML='-';
         step=4;
     }
-    console.log('wordPanel is '+id('wordPanel').style.display);
     cardIndex=(cardIndex+cardStep)%words.length; // ready for next flashcard
 }
 // LOAD VOCABULARY
@@ -351,15 +331,13 @@ function showDialog(dialog,show) {
     if(show) {
         id(dialog).style.display='block';
         currentDialog=dialog;
-        // hide('buttonAdd');
-        // hide('buttonFind');
+        hide('buttonNew');
+        hide('buttonFind');
         id('curtain').style.height='100%';
     }
     else {
         id(currentDialog).style.display='none';
         currentDialog=null;
-        // hide('buttonAdd');
-        // hide ('buttonFind');
         id('curtain').style.height='0';
     }
     console.log('current dialog: '+currentDialog);
@@ -367,11 +345,10 @@ function showDialog(dialog,show) {
 function show(d) {
 	console.log('show '+d);
 	id(d).style.display='block';
-	console.log(d+' is '+id(d).style.display);
+	// console.log(d+' is '+id(d).style.display);
 }
 function hide(d) {
 	console.log('hide '+d);
-	// if(d=='wordPanel') return;
 	id(d).style.display='none';
 }
 function message(text) {
@@ -382,12 +359,3 @@ function message(text) {
 console.log("STARTING");
 console.log('screen size: '+screen.width+'x'+screen.height);
 load();
-/* implement service worker if browser is PWA friendly
-if (navigator.serviceWorker.controller) {
-    console.log('Active service worker found, no need to register')
-} else { //Register the ServiceWorker
-    navigator.serviceWorker.register('sw.js').then(function(reg) {
-        console.log('Service worker has been registered for scope:' + reg.scope);
-    });
-}
-*/

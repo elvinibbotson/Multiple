@@ -7,7 +7,7 @@
   	<link rel="manifest" href="manifest.json">
   	<link rel="stylesheet" type="text/css" href="Multiple.css">
   	<link rel="stylesheet" type="text/css" href="Go.css">
-  	  <script src='https://cdn.jsdelivr.net/npm/@inrupt/solid-client-authn-browser/dist/solid-client-authn.bundle.js'></script>
+  	<script src='https://cdn.jsdelivr.net/npm/@inrupt/solid-client-authn-browser/dist/solid-client-authn.bundle.js'></script>
   	<meta name="application-name" content="Go">
 </head>
 <body>
@@ -20,7 +20,7 @@
     	flashcards
     	<button class='flashcardButton' id='angloButton'>English</button>
         <button class='flashcardButton' id='nihongoButton'>日本語</button>
-        <div id='help' class='content'>
+        <!--div id='help' class='content'>
 			<p><img src='add.svg'/> <b>Add vocabulary</b><br>
 			Use Japanese keyboard for...<br>
 			kanji (skip if none) and...<br> 
@@ -30,17 +30,17 @@
 			<p><img src='find.svg'/> <b>Find</b> Japanese (Romaji)<br>
 			or English words.</p>
 			<p>Test yourself using Japanese<br>or English <b>flashcards</b></p>
-		</div>
+		</div-->
     </div>
     <div id='curtain'></div>
 	<div id='buttonFind' class='round-button'></div>
 	<div id='buttonNew' class='round-button'></div>
 </main>
-<div id='flashcardDialog' class='dialog'></div>
+<!--div id='flashcardDialog' class='dialog'></div-->
 <div id='findDialog' class='dialog'>
-	find <input type='text' id='findField'/> <img id='find' src='find.svg'/>
+	<input type='text' id='findField'/> <img id='find' src='find.svg'/>
 </div>
-<div id='wordPanel' class="dialog">
+<div id='wordDialog' class="dialog">
 	<div class="dialog-body" id='kanji'></div>
 	<div class="dialog-body"><span id='kana'></span> <span id='romaji'></span></div>
 	<div class="dialog-body" id='anglo'></div>
@@ -49,7 +49,7 @@
 		<button id='buttonBack'><img src='back.svg'></button>
     </div>
 </div>
-<div id="wordDialog" class="dialog">
+<div id="wordEditDialog" class="dialog">
 	<div class="dialog-title"><span id='label'>kanji</span> <input type="text" id="wordField"/></div>
 	<p id='word'></p>
 	<div class="dialog-buttons">
@@ -58,10 +58,7 @@
 	</div>
 </div>
 <div id='messageDialog' class='dialog'>
-		<div id='message'></div>
-	</div>
-<div id='syncDialog' class='dialog'>
-	<button id='buttonSync'>Tap to sync</button>
+	<div id='message'></div>
 </div>
 <script src="Go.js" async></script>
 </body>

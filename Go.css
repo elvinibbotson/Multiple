@@ -167,7 +167,7 @@ input {
 	height: 100%;
 }
 */
-#flashcardDialog, #findDialog {
+#findDialog {
 	height: 50px;
 	z-index: 100;
 }
@@ -181,26 +181,23 @@ input {
 	margin: 5px;
 	float: right;
 }
+/*
 #buttonAdd {
 	right: 20px;
 	bottom: 20px;
 }
+
 #wordDialog {
 	height: 30%;
 }
-#wordPanel {
-  position: absolute;
-  top: 50px;
-  height: 30%;
-  background: black;
-}
+*/
 #kanji {
   font-size: 1.5em;
 }
-#kanjiField {
+#wordField {
   width: 100%;
-  height: 50px;
-  font-size: 2em;
+  height: 36px;
+  font-size: 1.5em;
 }
 #buttonDelete {
 	float: left;
