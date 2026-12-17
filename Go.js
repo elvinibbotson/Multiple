@@ -42,9 +42,6 @@ id('nihongoButton').addEventListener('click', function(e) {
 	e.stopPropagation();
     lang='Japanese';
     mode='flashcards';
-    // id('flashcardDialog').innerHTML='日本語 flashcards';
-    // showDialog('flashcardDialog',true);
-    // hide('help');
     hide('buttonBack');
     show('buttonNext');
     showDialog('wordDialog',true);
@@ -53,15 +50,11 @@ id('nihongoButton').addEventListener('click', function(e) {
 // ENGLISH flashcards
 id('angloButton').addEventListener('click', function(e) {
 	e.stopPropagation();
-    // id('buttonNextDone').innerHTML = 'NEXT';
-    lang = 'English';
+    lang='English';
     mode='flashcards';
-    // id('display').style.display = 'block';
-    
-    id('flashcardDialog').innerHTML='English flashcards';
-    showDialog('flashcardDialog',true);
-    hide('help'); // id('help').innerHTML = '';
-    show('wordPanel');
+    hide('buttonBack');
+    show('buttonNext');
+    showDialog('wordDialog',true);
     flashcard(true);
 })
 // FIND
@@ -82,7 +75,6 @@ id('find').addEventListener('click',function() {
     i=0;
     var j=0;
     var found=false;
-    // record={};
     finds=[];
     console.log('search '+words.length+' words for '+word);
     while(i<words.length) {
@@ -134,13 +126,9 @@ id('buttonNext').addEventListener('click',function(e) {
             step++;
             if (step==2) {
                 id('kana').innerHTML = word.kana
-                // id('title').innerHTML = 'kana';
-            // } else if (step == 3) {
                 id('romaji').innerHTML = word.romaji
-                // id('title').innerHTML = 'Romaji';
             } else {
                 id('anglo').innerHTML = word.anglo;
-                // id('title').innerHTML = 'English';
             }
         } else if ((lang == 'English') && (step == 4)) { // reveal all Japanese at once
             id('kanji').innerHTML = word.kanji;
@@ -238,11 +226,6 @@ function save() {
 	var json=JSON.stringify(data);
 	window.localStorage.setItem('GoData',json);
 	console.log('data saved to GoData');
-}
-// DISPLAY MESSAGE
-function message(text) {
-	id('message').innerText=text;
-	showDialog('messageDialog',true);
 }
 // UTILITIES
 function nextStep() {
@@ -345,7 +328,6 @@ function showDialog(dialog,show) {
 function show(d) {
 	console.log('show '+d);
 	id(d).style.display='block';
-	// console.log(d+' is '+id(d).style.display);
 }
 function hide(d) {
 	console.log('hide '+d);
