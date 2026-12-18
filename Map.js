@@ -33,6 +33,7 @@
 	// EVENT HANDLERS
 	id('modeButton').addEventListener('click', function(){
 		if(mode=='walk') mode='bike';
+		else if(mode=='bike') showNotifications();
 		else mode='walk';
 		setMode();
 	});
@@ -156,7 +157,6 @@
 	mode=window.localStorage.getItem('mode');
 	console.log('mode: '+mode);
 	if(!mode) mode='walk';
-	// show('notifyButton',true);
 	lat=window.localStorage.getItem('lat');
 	lng=window.localStorage.getItem('lng');
 	console.log('saved location: '+lng+','+lat);
@@ -560,7 +560,6 @@
 						L.marker(nodes[i].latlng,{icon:elev}).addTo(map);
 					}
 				}
-				
 				notify("save route?");
 				id('saveName').value="";
 				dist=distance/1000; // km
@@ -580,6 +579,7 @@
 		}
 		body+='],"elevation":"true","geometry_simplify":"true"}';
 		console.log('body: '+body);
+		notify('route ready to send');
 		request.send(body);
 	}
 	// SAVE TRACK/ROUTE
