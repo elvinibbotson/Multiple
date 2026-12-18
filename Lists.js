@@ -382,9 +382,9 @@ function populateList() {
 		id('list').appendChild(listItem);
 	}
 	for(var i in notes) { // ...then notes
-		console.log('note '+i+': '+notes[i]+'; index: '+items[notes[i]].index+' - '+items[notes[i]].text);
+		console.log('note '+i+': '+notes[i]+' - '+items[notes[i]].text);
 		notes[i].index=i;
-		if((list.type&2)&&(items[notes[i]].checked)) continue; // don't show checked items
+		// if((list.type&2)&&(items[notes[i]].checked)) continue; // don't show checked items
 		listItem=document.createElement('li');
 		listItem.index=i;
 		if(list.type&2) {
