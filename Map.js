@@ -285,15 +285,17 @@
 	}
 	// TAP MAP
 	function mapTap(e) {
-		console.log('tap on map at '+e.latlng);
+		console.log('tap map at '+e.latlng+' - routing: '+routing);
 		if(id('goMode').style.display=='block') show('goModes',false);
 		else if(routing) {
+			console.log('add node '+nodes.length);
 			var node={};
 			node.latlng=e.latlng;
 			node.alt=0;
 			nodes.push(node);
 			if(nodes.length<2) {
 				lastLoc.latlng=e.latlng;
+				L.marker(e.latlng).addTo(map);
 				return;
 			}
 			dist=Math.round(map.distance(e.latlng,lastLoc.latlng));
@@ -504,12 +506,20 @@
 		show('routing',false);
 		// show('finishButton',false);
 		show('actionButton',true);
+		
+		
+		id('saveDistance').innerText=dist+unit;
+		id('saveAscent').innerText=Math.round(ascent)+'m';
+		show('saveDialog',true);
+		
+		/*
 		var request= new XMLHttpRequest();
 		if(mode=='walk') request.open('POST','https://api.openrouteservice.org/v2/directions/foot-walking/geojson');
 		else request.open('POST','https://api.openrouteservice.org/v2/directions/cycling-regular/geojson');
 		request.setRequestHeader('Accept','application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8');
 		request.setRequestHeader('Content-type','application/json');
 		request.setRequestHeader('Authorization',orsKey);
+		request.setRequestHeader('Access-Control-Allow-Origin','https://elvinibbotson.github.io');
 		request.onreadystatechange=function() {
 			if(this.readyState===4) {
 				console.log('status',this.status);
@@ -581,6 +591,7 @@
 		console.log('body: '+body);
 		notify('route ready to send');
 		request.send(body);
+		*/
 	}
 	// SAVE TRACK/ROUTE
 	function saveRoute() {
