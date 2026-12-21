@@ -34,7 +34,6 @@
 	// EVENT HANDLERS
 	id('modeButton').addEventListener('click', function(){
 		if(mode=='walk') mode='bike';
-		else if(mode=='bike') showNotifications();
 		else mode='walk';
 		setMode();
 	});
@@ -72,7 +71,6 @@
 		lastLoc={};
 		nodes=[];
 		var node={};
-		notify("routing");
 		show('actionButton',false);
 		show('moreControls',false);
 		show('routing',true);
@@ -179,10 +177,7 @@
 		console.log('unit: '+unit);
 	}
 	json=JSON.parse(window.localStorage.getItem("mapRoutes"));
-	if(json!==null) {
-		routeNames=json.names;
-		notify(routeNames.length+' routes');
-	}
+	if(json!==null) routeNames=json.names;
 	console.log('unit: '+unit);
 	id('unitButton').innerHTML='&nbsp;'+unit;
 	map=L.map('map',{zoomControl: false}).setView([lat,lng],zoom); // default location in Derbyshire
@@ -197,7 +192,6 @@
 	map.on('locationfound',function(e) {
 		loc.latlng=e.latlng;
 		if(!viewing) centreMap(); // map follows location unless viewing
-		notify('centred at '+loc.latlng+'; tracking is '+tracking+' following is '+following);
 		loc.alt=Math.round(e.altitude);
 		loc.time=e.timestamp;
 		console.log('location is '+loc.latlng+' altitude: '+loc.alt+' time: '+loc.time);
@@ -279,12 +273,10 @@
 		if(tracking) {
 			viewing=true;
 			window.setTimeout(stopViewing,30000);
-			notify('allow map viewing');
 		}
 	}
 	// STOP VIEWING AFTER 30 SECONDS AND CONTINUE TRACKING
 	function stopViewing() {
-		notify('end map viewing');
 		viewing=false;
 	}
 	// TAP MAP
@@ -334,7 +326,6 @@
 		var tp={};
 		tp.latlng=loc.latlng;
 		tp.alt=loc.alt;
-		notify('trackpoint '+trackpoints.length+' at '+tp.latlng+' alt: '+tp.alt+'m');
 		tp.time=loc.time;
 		trackpoints.push(tp);
 		if(trackpoints.length<2) {
@@ -343,7 +334,6 @@
 		}
 		var climb=tp.alt-lastLoc.alt; // WAS (tp.alt-trackpoints[trackpoints.length-2].alt);
 		if(climb>0) ascent+=climb;
-		notify('climb: '+climb+'; ascent: '+ascent);
 		lastLoc.alt=tp.alt;
 		if(trackpoints.length==2) trace=L.polyline([trackpoints[0].latlng,trackpoints[1].latlng],{color:'black',weight:9,opacity:0.25}).addTo(map);
 		else if(trackpoints.length>2) trace.addLatLng(tp.latlng);
@@ -373,7 +363,6 @@
 	}
 	// TRACKING FUNCTIONS
 	function follow() { // start following GPS
-		notify('start following GPS');
 		ready=false;
 		following=true;
 		viewing=false;
@@ -386,7 +375,6 @@
 		show('goMode',false);
 	}
 	function track() { // start tracking location
-		notify('start tracking GPS');
 		ready=false;
 		tracking=true;
 		viewing=false;
@@ -404,7 +392,6 @@
 		if(unit=='km') txt+=' kph';
 		else txt+='mph';
 		id('speed').innerText=txt;
-		notify("start tracking");
 		if(trace) trace.remove();
 		map.locate({watch:true, setView: false, enableHighAccuracy: true});
 		id('actionButton').style.background='url("stop.svg") center center no-repeat';
@@ -433,8 +420,6 @@
 	}
 	// STOP TRACKING
 	function cease(event) {
-		if(following) notify('stop following GPS');
-		else notify("stop tracking with "+trackpoints.length+" trackpoints");
 		map.stopLocate();
 		show('dash',false);
 		following=tracking=false;
@@ -451,13 +436,11 @@
 			n=now.getMinutes();
 			if(n<10) name+="0";
 			name+=n; // YYmonDD-HH:mm
-			notify("track name: "+name);
 			id("saveName").value=name;
 			dist=distance/1000; // km
 			if(unit=='mi') dist*=0.621371;
 			dist=decimal(dist); // one decimal place
 			ascent=Math.round(ascent); // whole m
-			notify('save track length: '+dist+'; '+ascent+'m ascent');
 			id('saveDistance').innerText=dist+unit;
 			id('saveAscent').innerText=ascent+'m';
 			show('saveDialog',true);
@@ -507,106 +490,18 @@
 	}
 	// FINISH ROUTING
 	function finishRoute() {
-		notify("stop routing with "+nodes.length+" nodes");
 		routing=false;
-		// show('duration',true);
-		// show('speed',true);
 		show('routing',false);
-		// show('finishButton',false);
 		show('actionButton',true);
-		
 		dist=Math.round(dist*10)/10; // 1 decimal place
 		id('saveDistance').innerText=dist+unit;
-		
 		if(ascent!=null) id('saveAscent').innerText=Math.round(ascent)+'m';
 		else id('saveAscent').innerText='n/a';
 		show('saveDialog',true);
-		
-		/*
-		var request= new XMLHttpRequest();
-		if(mode=='walk') request.open('POST','https://api.openrouteservice.org/v2/directions/foot-walking/geojson');
-		else request.open('POST','https://api.openrouteservice.org/v2/directions/cycling-regular/geojson');
-		request.setRequestHeader('Accept','application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8');
-		request.setRequestHeader('Content-type','application/json');
-		request.setRequestHeader('Authorization',orsKey);
-		request.setRequestHeader('Access-Control-Allow-Origin','https://elvinibbotson.github.io');
-		request.onreadystatechange=function() {
-			if(this.readyState===4) {
-				console.log('status',this.status);
-				console.log('body',this.responseText);
-				json=JSON.parse(this.responseText);
-				console.log(json.features.length+' features');
-				distance=json.features[0].properties.summary.distance;
-				var coords=json.features[0].geometry.coordinates;
-				var coord;
-				nodes=[];
-				var node;
-				var climb;
-				var climbing=false; // high/low points when switches true/false
-				ascent=0;
-				for(var i=0;i<coords.length;i++) {
-					node={};
-					coord=coords[i];
-					node.latlng=L.latLng(coord[1],coord[0]);
-					node.alt=Math.round(coord[2]);
-					if((i<1)||(i==coords.length-1)) node.elev=true; // elevation at start and end nodes
-					else node.elev=false; // most nodes do not have elevations
-					nodes.push(node);
-					if(i>0) {
-						climb=(node.alt-nodes[nodes.length-2].alt)
-						if(climb>0) ascent+=climb;
-					}
-					if((climb>0)&&(!climbing)) {
-						nodes[i-1].elev=true; // ...add elevations at low points...
-						climbing=true;
-					}
-					else if((climb<0)&&(climbing)) {
-						nodes[i-1].elev=true; // ...and high points
-						climbing=false;
-					}
-				}
-				console.log('route length: '+distance+'; '+nodes.length+'nodes; node[0]: '+nodes[0].latlng+'; alt: '+nodes[0].alt);
-				coords=[];
-				for(i=0;i<nodes.length;i++) {coords.push(nodes[i].latlng)}
-				console.log('new route: '+coords);
-				track.remove(); // replace old route with new one
-				track=L.polyline(coords,{color:'red',weight:9,opacity:0.25}).addTo(map);
-				// add elevations
-				console.log(nodes.length+' nodes');
-				for(i=0;i<nodes.length;i++) {
-					if(nodes[i].elev){
-						console.log('add elevation to node '+i);
-						var elev=L.divIcon({html: nodes[i].alt, className: 'elevIcon'});
-						L.marker(nodes[i].latlng,{icon:elev}).addTo(map);
-					}
-				}
-				notify("save route?");
-				id('saveName').value="";
-				dist=distance/1000; // km
-				if(unit=='mi') dist*=0.621371; // miles
-				dist=decimal(dist);
-				// dist=Math.round(dist*10)/10;
-				id('saveDistance').innerText=dist+unit;
-				id('saveAscent').innerText=Math.round(ascent)+'m';
-				console.log()
-				show('saveDialog',true);
-			}
-		};
-		var body='{"coordinates":[['+nodes[0].latlng.lng+','+nodes[0].latlng.lat+']';
-		console.log('body: '+body);
-		for(var i=1;i<nodes.length;i++) {
-			body+=',['+nodes[i].latlng.lng+','+nodes[i].latlng.lat+']';
-		}
-		body+='],"elevation":"true","geometry_simplify":"true"}';
-		console.log('body: '+body);
-		notify('route ready to send');
-		request.send(body);
-		*/
 	}
 	// SAVE TRACK/ROUTE
 	function saveRoute() {
 		var name=id("saveName").value;
-		notify("save track/route as "+name+' - '+trackpoints.length+' trackpoints, '+nodes.length+' nodes');
 		if((routeNames.indexOf(name)>=0)) {
 			alert(name+" already in use");
 			return;
@@ -615,26 +510,21 @@
 		route.distance=distance;
 		route.ascent=ascent;
 		if(trackpoints.length>0) { // stop tracking - save track as route
-			notify('saving track as route - length: '+route.distance);
 			route.nodes=[];
 			for(var i=0;i<trackpoints.length;i++) {
 				route.nodes[i]={};
 				route.nodes[i].latlng=trackpoints[i].latlng;
 				route.nodes[i].alt=trackpoints[i].alt;
 			}
-			notify('track ready to save - length: '+route.distance+', ascent: '+route.ascent+', '+route.nodes.length+' nodes');
 		}
 		else if(nodes.length>0) route.nodes=nodes; // save new route
 		json=JSON.stringify(route);
 		window.localStorage.setItem(name,json);
-		notify('route saved');
 		routeNames.push(name);
 		var routes={};
 		routes.names=routeNames;
-		notify("save routenames: "+routes.names);
 		var json=JSON.stringify(routes);
 		window.localStorage.setItem("mapRoutes",json);
-		notify('route names saved');
 		distance=0;
 		show('saveDialog',false);
 	}
@@ -659,7 +549,6 @@
 	}
 	// SHOW ROUTE DETAIL
 	function showRouteDetail() {
-		notify('show detail for route '+listIndex+' - '+routeNames[listIndex]);
 		var json=window.localStorage.getItem(routeNames[listIndex]);
 		var route=JSON.parse(json);
 		distance=parseInt(route.distance)/1000; // km
@@ -675,39 +564,28 @@
 	function renameRoute() {
 		var oldName=routeNames[listIndex];
 		var newName=id('routeName').value;
-		notify('rename route '+listIndex+": "+oldName+ ' to '+newName);
 		routeNames[listIndex]=newName;
 		var json=window.localStorage.getItem(oldName);
 		window.localStorage.setItem(newName,json);
 		window.localStorage.removeItem(oldName);
 		var routes={};
 		routes.names=routeNames;
-		notify("save routenames: "+routes.names);
 		json=JSON.stringify(routes);
 		window.localStorage.setItem("mapRoutes",json);
 	}
 	// LOAD ROUTE
 	function loadRoute() {
-		notify('load route '+listIndex+": "+routeNames[listIndex]);
 		var json=window.localStorage.getItem(routeNames[listIndex]);
 		var route=JSON.parse(json);
 		distance=parseInt(route.distance);
 		nodes=route.nodes;
 		dist=0;
-		notify("load route with "+nodes.length+" nodes; length: "+distance+"m");
 		show('routeDetail',false);
 		loc.latlng=nodes[0].latlng; // NEW
 		centreMap();
 		var points=[];
 		for(var i=0;i<nodes.length;i++) {
 			points[i]=nodes[i].latlng;
-			/*
-			if(nodes[i].elev) { // draw elevations at high/low points
-				console.log('add elevation to node '+i);
-				var elev=L.divIcon({html: nodes[i].alt, className: 'elevIcon'});
-				L.marker(nodes[i].latlng,{icon:elev}).addTo(map);
-			}
-			*/
 		}
 		track=L.polyline(points,{color:'red',weight:9,opacity:0.25}).addTo(map);
 	}
@@ -723,14 +601,12 @@
 		var json=JSON.stringify(routes);
 		window.localStorage.setItem("mapRoutes",json);
 		window.localStorage.removeItem(name);
-		notify(name+" deleted");
 		show('routeDetail',false);
 		listRoutes();
 	}
 	// EXPORT ROUTE
 	function exportRoute() {
 		var fileName=routeNames[listIndex];
-		notify('export route '+listIndex+": "+fileName);
 		var json=window.localStorage.getItem(fileName);
 		var route=JSON.parse(json);
 		var nodes=route.nodes;
@@ -761,19 +637,6 @@
 		console.log('show '+element+' - '+visible);
 	    id(element).style.display=(visible)?'block':'none';
 	}
-	function notify(note) {
-		notifications.push(note);
-		while(notifications.length>20) notifications.shift();
-		console.log(note);
-	}
-	function showNotifications() {
-		var message="";
-		for(var i in notifications) {
-			message+=notifications[i]+"\n";
-		}
-		alert(message);
-	}
 	function id(el) {
 	    return document.getElementById(el);
 	}
-
