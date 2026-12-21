@@ -11,6 +11,7 @@
 	var viewing=false; // viewing mmap while tracking
 	var paused=false; // paused tracking
 	var listIndex=0;
+	var routeStart; // marker at start of route
 	var track; // route polyline on map
 	var trace; // track polyline on map
 	var trackpoints=[]; // array of track objects - locations, altitudes, timestamps
@@ -67,7 +68,7 @@
 		routing=true;
 		distance=0;
 		dist=0;
-		ascent=0;
+		ascent=null;
 		lastLoc={};
 		nodes=[];
 		var node={};
@@ -75,13 +76,16 @@
 		show('actionButton',false);
 		show('moreControls',false);
 		show('routing',true);
-		if(track) track.remove(); // remove any earlier route
+		if(track) track.remove(); // remove any earlier route...
+		if(routeStart) routeStart.remove(); // ...and start marker
 	});
 	id('cancelRouting').addEventListener('click',function() {
 		routing=false;
 		show('routing',false);
 		show('actionButton',true);
 		show('moreButton',true);
+		track.remove();
+		routeStart.remove();
 	})
 	id('finishButton').addEventListener('click',finishRoute);
 	id('routesButton').addEventListener('click',listRoutes);
@@ -295,7 +299,8 @@
 			nodes.push(node);
 			if(nodes.length<2) {
 				lastLoc.latlng=e.latlng;
-				L.marker(e.latlng).addTo(map);
+				routeStart=L.marker(e.latlng);
+				routeStart.addTo(map);
 				return;
 			}
 			dist=Math.round(map.distance(e.latlng,lastLoc.latlng));
@@ -332,7 +337,10 @@
 		notify('trackpoint '+trackpoints.length+' at '+tp.latlng+' alt: '+tp.alt+'m');
 		tp.time=loc.time;
 		trackpoints.push(tp);
-		if(trackpoints.length<2) return;
+		if(trackpoints.length<2) {
+			ascent=0;
+			return;
+		}
 		var climb=tp.alt-lastLoc.alt; // WAS (tp.alt-trackpoints[trackpoints.length-2].alt);
 		if(climb>0) ascent+=climb;
 		notify('climb: '+climb+'; ascent: '+ascent);
@@ -507,9 +515,11 @@
 		// show('finishButton',false);
 		show('actionButton',true);
 		
-		
+		dist=Math.round(dist*10)/10; // 1 decimal place
 		id('saveDistance').innerText=dist+unit;
-		id('saveAscent').innerText=Math.round(ascent)+'m';
+		
+		if(ascent!=null) id('saveAscent').innerText=Math.round(ascent)+'m';
+		else id('saveAscent').innerText='n/a';
 		show('saveDialog',true);
 		
 		/*
@@ -691,11 +701,13 @@
 		var points=[];
 		for(var i=0;i<nodes.length;i++) {
 			points[i]=nodes[i].latlng;
+			/*
 			if(nodes[i].elev) { // draw elevations at high/low points
 				console.log('add elevation to node '+i);
 				var elev=L.divIcon({html: nodes[i].alt, className: 'elevIcon'});
 				L.marker(nodes[i].latlng,{icon:elev}).addTo(map);
 			}
+			*/
 		}
 		track=L.polyline(points,{color:'red',weight:9,opacity:0.25}).addTo(map);
 	}

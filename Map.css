@@ -61,6 +61,7 @@
 	margin: 5px;
 	padding: 5px;
 	float: right;
+	font-family: 'Courier', monospace;
 	font-size:1em;
 	font-weight: bold;
 	color: white;
@@ -149,11 +150,6 @@
 	top: 50px;
 	margin: 10px;
 }
-/*
-#findGroup {
-	font-family: 'Courier', monospace;
-}
-*/
 #routeButton {
 	position: absolute;
 	top: 35px;
@@ -197,7 +193,6 @@
     left: 0;
     top : 0;
     color: white;
-    background-color: gray;
 	display: none;
     z-index: 5;
     overflow-x: hidden;
@@ -217,7 +212,6 @@
 	top: 0;
 	left: 0;
 	padding: 10px;
-	background-color: gray;
 	color: white;
 	/* font-family: 'Courier', monospace; */
 	z-index: 10;
