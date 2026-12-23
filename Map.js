@@ -16,7 +16,7 @@
 	var trace; // track polyline on map
 	var trackpoints=[]; // array of track objects - locations, altitudes, timestamps
 	var route;
-	var routeNames=[];
+	var routes=[];
 	var place={}; // place name, location, etc
 	var places=[]; // places resulting from 'find...' query
 	var nodes=[]; // array of route node locations
@@ -40,13 +40,13 @@
 	id('plusButton').addEventListener('click',function(){
 		map.zoomIn();
 		zoom=map.getZoom();
-		window.localStorage.setItem('zoom',zoom);
+		save(); // window.localStorage.setItem('zoom',zoom);
 		console.log('zoom in to '+zoom);
 	});
 	id('minusButton').addEventListener('click',function(){
 		map.zoomOut();
 		zoom=map.getZoom();
-		window.localStorage.setItem('zoom',zoom);
+		save(); // window.localStorage.setItem('zoom',zoom);
 		console.log('zoom out to '+zoom);
 	});
 	id("actionButton").addEventListener("click",getFix);
@@ -90,42 +90,13 @@
 	id('routeName').addEventListener('change',renameRoute);
 	id('loadButton').addEventListener('click',loadRoute);
 	id('deleteButton').addEventListener('click',deleteRoute);
-	id('exportButton').addEventListener('click',exportRoute);
-	id('findText').addEventListener('change',function(){
-		console.log('find '+id('findText').value);
-		var request= new XMLHttpRequest();
-		request.open('GET','https://api.openrouteservice.org/geocode/search?api_key='+orsKey+'&text='+id('findText').value+'&size=10');
-		request.setRequestHeader('Accept', 'application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8');
-		request.onreadystatechange=function() {
-			console.log('request state: '+this.readyState);
-			if(this.readyState===4) {
-				console.log('status: ',this.status);
-				console.log('headers: ',this.getAllResponseHeaders());
-				console.log('body: ',this.responseText);
-				json=JSON.parse(this.responseText);
-				console.log(json.features.length+' features...');
-				places=[];
-				for(var i=0;i<json.features.length;i++) {
-					place={};
-					place.name=json.features[i].properties.name;
-					place.region=json.features[i].properties.region;
-					place.country=json.features[i].properties.country;
-					place.location=json.features[i].geometry.coordinates;
-					console.log(place.name+', '+place.country+', '+place.location);
-					places.push(place);
-				}
-				if(places.length>0) listPlaces();
-			}
-		}
-		request.send();
-	})
 	id('unitButton').addEventListener('click',function(){
 		scale.remove();
 		if(unit=='km') unit='mi';
 		else unit='km'; // toggle distance unit
 		addScale();
-		id('unitButton').innerHTML='&nbsp;'+unit;
-		window.localStorage.setItem('unit',unit);
+		id('unitButton').innerHTML=unit;
+		save(); // window.localStorage.setItem('unit',unit);
 		if(distance>0) {
 			dist=distance/((unit=='km.')?1000:1609); // km/mi
 			id('routeDistance').innerText=decimal(dist)+unit;
@@ -156,39 +127,18 @@
 	show('routesButton',true);
 	show('modeButton',true);
 	show('unitButton',true);
-	mode=window.localStorage.getItem('mode');
-	console.log('mode: '+mode);
-	if(!mode) mode='walk';
-	lat=window.localStorage.getItem('lat');
-	lng=window.localStorage.getItem('lng');
-	console.log('saved location: '+lng+','+lat);
-	if(lng===null || lat===null) {
-		lng=-1.75;
-		lat=53.5;
-	}
-	loc.latlng=[lat,lng];
-	zoom=window.localStorage.getItem('zoom');
-	console.log('saved zoom: '+zoom);
-	if(zoom===null) zoom=10;
-	unit=window.localStorage.getItem('unit');
-	if(unit==null || !unit) {
-		unit='km';
-		window.localStorage.setItem('unit',unit);
-		console.log('unit: '+unit);
-	}
-	json=JSON.parse(window.localStorage.getItem("mapRoutes"));
-	if(json!==null) routeNames=json.names;
+	load(); // get saved settings and routes
 	console.log('unit: '+unit);
-	id('unitButton').innerHTML='&nbsp;'+unit;
+	id('unitButton').innerHTML=unit;
 	map=L.map('map',{zoomControl: false}).setView([lat,lng],zoom); // default location in Derbyshire
 	addScale();
 	setMode();
-	map.on('moveend',saveLoc);
+	map.on('moveend',save);
 	map.on('zoom',function(){
 		zoom=map.getZoom();
 		window.localStorage.setItem('zoom',zoom);
 	});
-	map.on('click',mapTap); // NEW
+	map.on('click',mapTap);
 	map.on('locationfound',function(e) {
 		loc.latlng=e.latlng;
 		if(!viewing) centreMap(); // map follows location unless viewing
@@ -259,21 +209,7 @@
     		attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; CyclOSM'
 		}).addTo(map);
 		id('modeButton').innerText=mode;
-		window.localStorage.setItem('mode',mode);
-	}
-	// SAVE LOCATION
-	function saveLoc() {
-		var location=map.getCenter();
-		console.log('map location: '+location);
-		lat=location.lat;
-		lng=location.lng;
-		window.localStorage.setItem('lat',lat);
-		window.localStorage.setItem('lng',lng);
-		console.log('location saved: '+lng+','+lat );
-		if(tracking) {
-			viewing=true;
-			window.setTimeout(stopViewing,30000);
-		}
+		save(); // window.localStorage.setItem('mode',mode);
 	}
 	// STOP VIEWING AFTER 30 SECONDS AND CONTINUE TRACKING
 	function stopViewing() {
@@ -291,7 +227,10 @@
 			nodes.push(node);
 			if(nodes.length<2) {
 				lastLoc.latlng=e.latlng;
-				routeStart=L.marker(e.latlng);
+				routeStart=new L.circle(e.latlng,{
+					color: '#F00',
+					radius: 10
+				});
 				routeStart.addTo(map);
 				return;
 			}
@@ -454,39 +393,8 @@
 	function centreMap() { // move map to current location
 		console.log('centreMap at '+loc.latlng);
 		map.setView(loc.latlng,zoom);
-		var i,x,y;
-		saveLoc();
-	}
-	// LIST PLACES
-	function listPlaces() {
-		console.log('list '+places.length+' places');
-		id('list').innerHTML='';
-		var listItem=document.createElement('li');
-		listItem.innerHTML='<b>PLACES</b>';
-		id('list').appendChild(listItem);
-		for(var i=0;i<places.length;i++) {
-			listItem = document.createElement('li');
-  			listItem.index=i;
-  			listItem.innerText=places[i].name+', '+places[i].region+', '+places[i].country;
-  			listItem.addEventListener('click',function(){listIndex=this.index; goToPlace();}); // select a route
-			id('list').appendChild(listItem);
-		}
-		show('listScreen',true);
-		show('controls',false);
-		show('moreControls',false);
-		show('more',false);
-	}
-	// CENTRE MAP AT PLACE
-	function goToPlace() {
-		var place=places[listIndex];
-		console.log('go to '+place.location);
-		lat=place.location[1];
-		lng=place.location[0];
-		console.log('lat: '+lat+'; lng: '+lng);
-		loc.latlng=[lat,lng];
-		console.log('go to '+loc.latlng);
-		show('listScreen',false);
-		centreMap();
+		// var i,x,y;
+		save();
 	}
 	// FINISH ROUTING
 	function finishRoute() {
@@ -501,12 +409,8 @@
 	}
 	// SAVE TRACK/ROUTE
 	function saveRoute() {
-		var name=id("saveName").value;
-		if((routeNames.indexOf(name)>=0)) {
-			alert(name+" already in use");
-			return;
-		}
 		var route={};
+		route.name=id("saveName").value;  // NEW
 		route.distance=distance;
 		route.ascent=ascent;
 		if(trackpoints.length>0) { // stop tracking - save track as route
@@ -518,28 +422,23 @@
 			}
 		}
 		else if(nodes.length>0) route.nodes=nodes; // save new route
-		json=JSON.stringify(route);
-		window.localStorage.setItem(name,json);
-		routeNames.push(name);
-		var routes={};
-		routes.names=routeNames;
-		var json=JSON.stringify(routes);
-		window.localStorage.setItem("mapRoutes",json);
+		routes.push(route); // NEW
+		save(); // NEW
 		distance=0;
 		show('saveDialog',false);
 	}
 	// LIST ROUTES
 	function listRoutes() {
-		console.log('list '+routeNames.length+' routes');
-		if(routeNames.length<1) return;
+		console.log('list '+routes.length+' routes');
+		if(routes.length<1) return; // NEW
 		id('list').innerHTML='';
 		var listItem=document.createElement('li');
 		listItem.innerHTML='<b>ROUTES</b>';
 		id('list').appendChild(listItem);
-		for(var i=0;i<routeNames.length;i++) {
+		for(var i=0;i<routes.length;i++) { // NEW
   			listItem = document.createElement('li');
   			listItem.index=i;
-  			listItem.innerText=routeNames[i];
+  			listItem.innerText=routes[i].name; // NEW
   			listItem.addEventListener('click',function(){listIndex=this.index; showRouteDetail();}); // select a route
 			id('list').appendChild(listItem);
   		}
@@ -549,12 +448,11 @@
 	}
 	// SHOW ROUTE DETAIL
 	function showRouteDetail() {
-		var json=window.localStorage.getItem(routeNames[listIndex]);
-		var route=JSON.parse(json);
+		var route=routes[listIndex]; // NEW
 		distance=parseInt(route.distance)/1000; // km
 		if(unit=='mi') distance*=0.621371192;
 		distance=decimal(distance);
-		id('routeName').value=routeNames[listIndex];
+		id('routeName').value=route.name;
 		id('routeLength').innerText=distance+unit;
 		id('routeAscent').innerText=Math.round(route.ascent)+'m';
 		show('listScreen',false);
@@ -562,21 +460,52 @@
 	}
 	// RENAME ROUTE
 	function renameRoute() {
-		var oldName=routeNames[listIndex];
+		var oldName=routes[listIndex].name; // routeNames[listIndex];
 		var newName=id('routeName').value;
-		routeNames[listIndex]=newName;
-		var json=window.localStorage.getItem(oldName);
-		window.localStorage.setItem(newName,json);
-		window.localStorage.removeItem(oldName);
-		var routes={};
-		routes.names=routeNames;
-		json=JSON.stringify(routes);
-		window.localStorage.setItem("mapRoutes",json);
+		routes[listIndex].name=newName; // routeNames[listIndex]=newName;
+		save(); // NEW
+	}
+	// DATA
+	function load() {
+		var data=window.localStorage.getItem('MapData');
+		if(!data) { // 1st time - use defaults
+			lng=-1.75;
+			lat=53.5;
+			mode='walk';
+			unit='km';
+			zoom=10;
+			routes=[];
+		}
+		else {
+			data=JSON.parse(data);
+			lng=data.lng;
+			lat=data.lat;
+			mode=data.mode;
+			unit=data.unit;
+			zoom=data.zoom;
+			routes=data.routes;
+		}
+		loc.latlng=[lat,lng];
+	}
+	function save() {
+		var data={};
+		var location=map.getCenter();
+		data.lng=location.lng;
+		data.lat=location.lat;
+		data.mode=mode;
+		data.unit=unit;
+		data.zoom=zoom;
+		data.routes=routes;
+		data=JSON.stringify(data);
+		window.localStorage.setItem('MapData',data);
+		if(tracking) {
+			viewing=true;
+			window.setTimeout(stopViewing,30000);
+		}
 	}
 	// LOAD ROUTE
 	function loadRoute() {
-		var json=window.localStorage.getItem(routeNames[listIndex]);
-		var route=JSON.parse(json);
+		route=routes[listIndex];
 		distance=parseInt(route.distance);
 		nodes=route.nodes;
 		dist=0;
@@ -591,38 +520,14 @@
 	}
 	// DELETE ROUTE
 	function deleteRoute() {
-		var name=routeNames[listIndex];
+		var name=routes[listIndex].name; // NEW
 		var del=confirm('delete route '+name);
 		console.log('del is '+del);
 		if(del===false) return;
-		routeNames.splice(listIndex,1);
-		var routes={};
-		routes.names=routeNames;
-		var json=JSON.stringify(routes);
-		window.localStorage.setItem("mapRoutes",json);
-		window.localStorage.removeItem(name);
+		routes.splice(listIndex,1); // routeNames.splice(listIndex,1);
+		save(); // NEW
 		show('routeDetail',false);
 		listRoutes();
-	}
-	// EXPORT ROUTE
-	function exportRoute() {
-		var fileName=routeNames[listIndex];
-		var json=window.localStorage.getItem(fileName);
-		var route=JSON.parse(json);
-		var nodes=route.nodes;
-		for(var i=0;i<nodes.length;i++) {
-			nodes[i]={lat:nodes[i].latlng.lat,lon:nodes[i].latlng.lng,alt:nodes[i].alt};
-		}
-		json=JSON.stringify({'nodes':nodes});
-		var blob=new Blob([json],{type:"data:application/json"});
-  		var a=document.createElement('a');
-		a.style.display='none';
-    	var url=window.URL.createObjectURL(blob);
-		console.log("data ready to save: "+blob.size+" bytes");
-   		a.href=url;
-   		a.download=fileName+'.json';
-    	document.body.appendChild(a);
-    	a.click();
 	}
     // UTILITY FUNCTIONS
     function addScale() {
