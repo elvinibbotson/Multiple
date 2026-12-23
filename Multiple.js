@@ -1,6 +1,6 @@
 'use strict';
 // GLOBAL VARIABLES	
-var names=['MoneyData','ListsData','LogData','EnergyData','ChargeData','GoData'];
+var names=['MoneyData','ListsData','LogData','EnergyData','ChargeData','GoData','MapData'];
 var localTimes=[]; // localStorage timestamps for each dataset
 var podTimes=[]; // timestamp for each data file in pod
 var ups=[]; // numbers of datasets to upload to pod
