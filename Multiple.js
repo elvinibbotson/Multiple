@@ -21,7 +21,7 @@ function sync() {
 	var timestamp;
 	console.log('sync...');
 	id('syncMessage').innerText+='';
-	for(var i=0;i<6;i++) { // get timestamps for latest changes to data
+	for(var i=0;i<7;i++) { // get timestamps for latest changes to data
 		// console.log('get timestamp for '+names[i]);
 		data=window.localStorage.getItem(names[i]);
 		// console.log(' data: '+data);
@@ -64,7 +64,7 @@ async function getLastMods() {
 	var response;
 	var data;
 	var timestamp;
-	for(var i=0;i<6;i++) {
+	for(var i=0;i<7;i++) {
 		response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[i]+'.json', {method: 'GET'});
 		console.log('response: '+response.ok);
 		if(response.ok) {
@@ -73,8 +73,6 @@ async function getLastMods() {
 			// TEMPORARY
 				if(isNaN(timestamp)) timestamp=minutes(timestamp);  // deal with old data
 			//
-			// lastmod=response.headers.get('Last-Modified');
-			// lastmod=minutes(lastmod);
 			console.log(names[i]+' timestamp: '+timestamp);
 			podTimes[i]=timestamp;
 		}
@@ -96,22 +94,6 @@ async function getLastMods() {
 async function download(n) {
 	if(!session.info.isLoggedIn) {login(); return;} // ensure connected
 	console.log('download '+names[n]);
-	/* OVER-COMPLICATED?...
-	var data;
-	var json={};
-	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[n]+'.json',{method: 'GET',});
-	console.log('response: '+response.ok);
-	if(response.ok) {
-		data=await response.json();
-		json.timestamp=podTimes[n]; // same as pod file
-		if(name=='ListsData') json.items=data.items;
-		else if(name=='GoData') json.words=data.words;
-		else json.logs=data.logs;
-		if(name=='ChargeData') json.charges=data.charges;
-		window.localStorage.setItem(name,JSON.stringify(json));
-		message(names[n]+' downloaded');
-	}
-	*/
 	var response=await session.fetch('https://elvinibbotson.privatedatapod.com/drive/'+names[n]+'.json',{method: 'GET',}); 
 	console.log('response: '+response.ok);
 	if(response.ok) {
