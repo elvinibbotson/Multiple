@@ -292,7 +292,7 @@ li {
     display: flex;
     flex-direction: column;
     transition: opacity 0.2s ease-in-out;
-    padding: 0 0.5 1.5em;
+    padding: 0 0.5 1.5 0em;
 }
 #logDate {
 	width: 150px;
